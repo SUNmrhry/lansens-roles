@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "noellesaddon",
+  "version": "${version}",
+  "name": "Lansen‘s Roles",
+  "description": "Adds the Lieutenant and Soldier neutral roles to Noelle's Roles - Wathe.",
+  "authors": [
+    "Renatus_un苏又年&DSH"
+  ],
+  "license": "LGPL-3.0-or-later",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "org.agmas.noellesaddon.NoellesAddon"
+    ],
+    "client": [
+      "org.agmas.noellesaddon.client.NoellesAddonClient"
+    ],
+    "cardinal-components": [
+      "org.agmas.noellesaddon.AddonComponents"
+    ]
+  },
+  "mixins": [
+    "noellesaddon.mixins.json"
+  ],
+  "custom": {
+    "cardinal-components": [
+      "noellesaddon:ability_state"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "${minecraft_version}",
+    "java": ">=21",
+    "fabric": "*",
+    "wathe": "*"
+  }
+}

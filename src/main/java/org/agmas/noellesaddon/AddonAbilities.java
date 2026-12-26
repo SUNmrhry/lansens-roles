@@ -1,0 +1,101 @@
+package org.agmas.noellesaddon;
+
+import dev.doctor4t.wathe.api.event.GameEvents;
+import dev.doctor4t.wathe.api.event.KillPlayer;
+import dev.doctor4t.wathe.api.event.RoleAssigned;
+import dev.doctor4t.wathe.api.event.TaskComplete;
+import dev.doctor4t.wathe.cca.GameWorldComponent;
+import dev.doctor4t.wathe.cca.PlayerShopComponent;
+import dev.doctor4t.wathe.game.GameFunctions;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.item.ItemStack;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+
+public final class AddonAbilities {
+    public static void register() {
+        RoleAssigned.EVENT.register((player, role) -> {
+            if (role == AddonRoles.LIEUTENANT) {
+                AddonAbilityStateComponent.KEY.get(player).set(true, false, false);
+                player.giveItemStack(new ItemStack(AddonItems.MILITARY_REVOLVER));
+                player.getItemCooldownManager().set(AddonItems.MILITARY_REVOLVER, AddonItems.MILITARY_REVOLVER_INITIAL_COOLDOWN);
+            }
+        });
+
+        KillPlayer.BEFORE.register((victim, killer, deathReason) -> {
+            if (killer == null || killer == victim) {
+                return null;
+            }
+            GameWorldComponent game = GameWorldComponent.KEY.get(victim.getWorld());
+            if (!game.isRole(killer, AddonRoles.LIEUTENANT) || game.isPlayerDead(victim.getUuid())) {
+                return null;
+            }
+            AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(killer);
+            if (!state.available || !state.enabled || state.used) {
+                return null;
+            }
+            state.set(true, false, true);
+            game.addRole(victim, AddonRoles.SOLDIER);
+            AddonAbilityStateComponent.KEY.get(victim).set(false, false, false);
+            PlayerInventory inventory = victim.getInventory();
+            for (int i = 0; i < inventory.size(); i++) {
+                ItemStack stack = inventory.getStack(i);
+                if (!stack.isEmpty() && GameFunctions.shouldDropOnDeath(stack, victim)) {
+                    victim.dropItem(stack.copy(), true, false);
+                }
+            }
+            inventory.clear();
+            return KillPlayer.KillResult.cancel();
+        });
+
+        KillPlayer.AFTER.register((victim, killer, deathReason) -> {
+            GameWorldComponent game = GameWorldComponent.KEY.get(victim.getWorld());
+            if (killer != null && killer != victim && game.isRole(killer, AddonRoles.LIEUTENANT)) {
+                PlayerShopComponent.KEY.get(killer).addToBalance(50);
+            }
+            if (!game.isRole(victim, AddonRoles.LIEUTENANT)) {
+                return;
+            }
+            for (ServerPlayerEntity player : victim.getServer().getPlayerManager().getPlayerList()) {
+                if (!game.isRole(player, AddonRoles.SOLDIER) || game.isPlayerDead(player.getUuid())) {
+                    continue;
+                }
+                promote(game, player);
+            }
+        });
+
+        TaskComplete.EVENT.register((player, taskType) -> {
+            GameWorldComponent game = GameWorldComponent.KEY.get(player.getWorld());
+            if (game.isRole(player, AddonRoles.SOLDIER)) {
+                PlayerShopComponent.KEY.get(player).addToBalance(50);
+            }
+        });
+
+        GameEvents.ON_FINISH_FINALIZE.register((world, game) -> {
+            if (world instanceof ServerWorld serverWorld) {
+                for (ServerPlayerEntity player : serverWorld.getPlayers()) {
+                    AddonAbilityStateComponent.KEY.get(player).set(false, false, false);
+                }
+            }
+        });
+    }
+
+    public static void toggle(PlayerEntity player) {
+        GameWorldComponent game = GameWorldComponent.KEY.get(player.getWorld());
+        if (!game.isRole(player, AddonRoles.LIEUTENANT)) {
+            return;
+        }
+        AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(player);
+        if (!state.available || state.used) {
+            return;
+        }
+        state.set(true, !state.enabled, state.used);
+    }
+
+    private static void promote(GameWorldComponent game, ServerPlayerEntity player) {
+        game.addRole(player, AddonRoles.LIEUTENANT);
+        player.giveItemStack(new ItemStack(AddonItems.MILITARY_REVOLVER));
+        AddonAbilityStateComponent.KEY.get(player).set(false, false, true);
+    }
+}

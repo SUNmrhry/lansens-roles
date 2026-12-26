@@ -1,0 +1,14 @@
+allprojects {
+    repositories {
+        all { repo ->
+            if (repo instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository) {
+                def u = repo.url.toString()
+                if (u.contains('libraries.minecraft.net')) {
+                    repo.url = uri('https://bmclapi2.bangbang93.com/maven')
+                } else if (u.contains('repo.maven.apache.org') || u.contains('repo1.maven.org')) {
+                    repo.url = uri('https://maven.aliyun.com/repository/public')
+                }
+            }
+        }
+    }
+}

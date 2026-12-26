@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "org.agmas.noellesaddon.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ServerPlayerInteractionManagerMixin"
+  ],
+  "client": [
+    "MoodRendererMixin",
+    "MoodTaskRendererMixin",
+    "RoleNameRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

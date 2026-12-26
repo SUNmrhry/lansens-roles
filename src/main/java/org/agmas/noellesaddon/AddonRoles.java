@@ -1,0 +1,38 @@
+package org.agmas.noellesaddon;
+
+import dev.doctor4t.wathe.api.Role;
+import dev.doctor4t.wathe.api.WatheRoles;
+import dev.doctor4t.wathe.cca.GameWorldComponent;
+import net.minecraft.entity.player.PlayerEntity;
+
+public final class AddonRoles {
+    public static final int NEUTRAL_COLOR = 0x4B6E4B;
+
+    public static final Role LIEUTENANT = WatheRoles.registerRole(new Role(
+            NoellesAddon.id("lieutenant"),
+            NEUTRAL_COLOR,
+            false,
+            false,
+            Role.MoodType.FAKE,
+            -1,
+            false
+    ));
+
+    public static final Role SOLDIER = WatheRoles.registerRole(new Role(
+            NoellesAddon.id("soldier"),
+            NEUTRAL_COLOR,
+            false,
+            false,
+            Role.MoodType.REAL,
+            WatheRoles.CIVILIAN.getMaxSprintTime(),
+            false
+    ));
+
+    public static void register() {
+        SOLDIER.setAppearanceCondition(context -> false);
+    }
+
+    public static boolean usesLieutenantShop(GameWorldComponent game, PlayerEntity player) {
+        return game.isRole(player, LIEUTENANT) || game.isRole(player, SOLDIER);
+    }
+}

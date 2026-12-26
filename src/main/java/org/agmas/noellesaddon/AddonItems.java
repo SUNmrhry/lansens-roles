@@ -1,0 +1,27 @@
+package org.agmas.noellesaddon;
+
+import dev.doctor4t.wathe.game.GameConstants;
+import net.minecraft.item.Item;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+
+public final class AddonItems {
+    public static final int MILITARY_REVOLVER_COOLDOWN = 10 * 20;
+    public static final int MILITARY_REVOLVER_INITIAL_COOLDOWN = 45 * 20;
+
+    public static final Item MILITARY_REVOLVER = Registry.register(
+            Registries.ITEM,
+            NoellesAddon.id("military_revolver"),
+            new MilitaryRevolverItem(new Item.Settings().maxCount(1))
+    );
+
+    public static final Item MILITARY_LOCKPICK = Registry.register(
+            Registries.ITEM,
+            NoellesAddon.id("military_lockpick"),
+            new MilitaryLockpickItem(new Item.Settings().maxCount(1).component(AddonComponents.LOCKPICK_USES, 3))
+    );
+
+    public static void register() {
+        GameConstants.ITEM_COOLDOWNS.put(MILITARY_REVOLVER, MILITARY_REVOLVER_COOLDOWN);
+    }
+}

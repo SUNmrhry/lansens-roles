@@ -1,0 +1,74 @@
+plugins {
+    id 'fabric-loom' version '1.14.10'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    maven {
+        name = 'Aliyun Public'
+        url = 'https://maven.aliyun.com/repository/public'
+    }
+    mavenCentral()
+}
+
+loom {
+    splitEnvironmentSourceSets()
+
+    mods {
+        'noellesaddon' {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+    modImplementation files('libs/wathe-1.5.6-spark-1.21.1.jar')
+    modImplementation files(
+            'libs/fabric-api-base-0.4.42+6573ed8cd1.jar',
+            'libs/fabric-networking-api-v1-4.3.0+c7469b2119.jar',
+            'libs/fabric-key-binding-api-v1-1.0.47+0af3f5a719.jar',
+            'libs/fabric-lifecycle-events-v1-2.6.0+0865547519.jar',
+            'libs/fabric-rendering-v1-5.1.0+ab4c25a019.jar'
+    )
+    modCompileOnly files(
+            'libs/cardinal-components-base-6.1.1.jar',
+            'libs/cardinal-components-entity-6.1.1.jar',
+            'libs/cardinal-components-world-6.1.1.jar',
+            'libs/yet_another_config_lib_v3-3.8.1+1.21.1-fabric.jar'
+    )
+}
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'minecraft_version', project.minecraft_version
+    inputs.property 'loader_version', project.loader_version
+    filteringCharset 'UTF-8'
+
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version,
+                'minecraft_version': project.minecraft_version,
+                'loader_version': project.loader_version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = 'UTF-8'
+    it.options.release = 21
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+    withSourcesJar()
+}
