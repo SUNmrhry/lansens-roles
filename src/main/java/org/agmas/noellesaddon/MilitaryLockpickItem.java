@@ -85,6 +85,7 @@ public class MilitaryLockpickItem extends Item implements AdventureUsable {
 
     @Override
     public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType type) {
-        tooltip.add(Text.translatable("item.noellesaddon.military_lockpick.tooltip").formatted(Formatting.GRAY));
+        int uses = stack.getOrDefault(AddonComponents.LOCKPICK_USES, 3);
+        tooltip.add(Text.translatable("item.noellesaddon.military_lockpick.tooltip", uses).formatted(Formatting.GRAY));
     }
 }
