@@ -3,6 +3,8 @@
   "item.noellesaddon.military_revolver.tooltip": "A standard-issue army revolver. Right-click to fire. Does not drop when killing an innocent.",
   "item.noellesaddon.military_lockpick": "Military Lockpick",
   "item.noellesaddon.military_lockpick.tooltip": "A standard-issue army lockpick. Right-click to spend 1 use to open any door; sneak + right-click to spend all 3 uses to lock a door. 3 uses total; destroyed when depleted. %s uses remaining.",
+  "item.noellesaddon.military_knife": "Military Knife",
+  "item.noellesaddon.military_knife.tooltip": "A standard-issue army knife. Right-click consumes 3 uses to raise the knife; left-click consumes 1 use to knock back. 6 uses total; destroyed when depleted.",
   "item.noellesaddon.fake_knife": "Fake Knife",
   "item.noellesaddon.fake_revolver": "Fake Revolver",
   "key.noellesaddon.ability": "Addon Ability",

@@ -34,6 +34,9 @@ public final class AddonNetworking {
         PayloadTypeRegistry.playC2S().register(AbilityTargetPayload.ID, AbilityTargetPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(AbilityTargetPayload.ID, (payload, context) -> AddonRoleAbilities.onTarget(context.player(), payload.targetUuid()));
 
+        PayloadTypeRegistry.playC2S().register(MilitaryKnifeStabPayload.ID, MilitaryKnifeStabPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(MilitaryKnifeStabPayload.ID, (payload, context) -> MilitaryKnifeItem.stab(context.player(), payload.targetId()));
+
         PayloadTypeRegistry.playS2C().register(AttendantInspectS2CPayload.ID, AttendantInspectS2CPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(WorldSettingsS2CPayload.ID, WorldSettingsS2CPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(AbilitySuccessS2CPayload.ID, AbilitySuccessS2CPayload.CODEC);

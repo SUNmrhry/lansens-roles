@@ -3,6 +3,8 @@
   "item.noellesaddon.military_revolver.tooltip": "军队内制式的手枪，右键开火，击杀平民不会掉落",
   "item.noellesaddon.military_lockpick": "军用开锁器",
   "item.noellesaddon.military_lockpick.tooltip": "军队内制式的开锁器，右键消耗1点次数打开所有门，蹲+右键消耗3点次数锁门。总次数3点，耗尽销毁，当前还剩%s点",
+  "item.noellesaddon.military_knife": "军用刀",
+  "item.noellesaddon.military_knife.tooltip": "军队内的制式刀，右键消耗3点次数举刀；左键消耗1点次数击退。总次数6点，耗尽销毁",
   "item.noellesaddon.fake_knife": "假刀",
   "item.noellesaddon.fake_revolver": "假左轮手枪",
   "key.noellesaddon.ability": "模组技能",

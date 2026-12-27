@@ -2,6 +2,7 @@ package org.agmas.noellesaddon;
 
 import dev.doctor4t.wathe.api.Role;
 import dev.doctor4t.wathe.api.WatheRoles;
+import dev.doctor4t.wathe.api.event.AllowPlayerPunching;
 import dev.doctor4t.wathe.api.event.GameEvents;
 import dev.doctor4t.wathe.api.event.KillPlayer;
 import dev.doctor4t.wathe.api.event.RoleAssigned;
@@ -70,6 +71,16 @@ public final class AddonAbilities {
                     }
                 }
             }
+        });
+
+        AllowPlayerPunching.EVENT.register((attacker, victim) -> {
+            if (!attacker.getMainHandStack().isOf(AddonItems.MILITARY_KNIFE)) {
+                return false;
+            }
+            if (attacker instanceof ServerPlayerEntity serverPlayer && attacker.getAttackCooldownProgress(0.5F) > 0.9F) {
+                MilitaryKnifeItem.consumeUses(attacker.getMainHandStack(), MilitaryKnifeItem.KNOCKBACK_COST);
+            }
+            return true;
         });
 
         KillPlayer.BEFORE.register((victim, killer, deathReason) -> {

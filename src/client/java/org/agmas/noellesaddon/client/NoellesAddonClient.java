@@ -25,6 +25,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.hit.BlockHitResult;
 import org.agmas.noellesaddon.AbilitySuccessS2CPayload;
 import org.agmas.noellesaddon.AbilityTogglePayload;
 import org.agmas.noellesaddon.AddonAbilityStateComponent;
@@ -37,6 +38,8 @@ import org.agmas.noellesaddon.AttendantInspectPayload;
 import org.agmas.noellesaddon.AttendantInspectS2CPayload;
 import org.agmas.noellesaddon.FakeGunShootPayload;
 import org.agmas.noellesaddon.FakeRevolverShootHook;
+import org.agmas.noellesaddon.MilitaryKnifeStabHook;
+import org.agmas.noellesaddon.MilitaryKnifeStabPayload;
 import org.agmas.noellesaddon.MilitaryRevolverShootHook;
 import org.agmas.noellesaddon.NoellesAddon;
 import org.agmas.noellesaddon.NoellesRolesCompat;
@@ -161,6 +164,17 @@ public class NoellesAddonClient implements ClientModInitializer {
             ClientPlayNetworking.send(new FakeGunShootPayload());
             user.setPitch(user.getPitch() - 4.0F);
             RevolverItem.spawnHandParticle();
+        };
+
+        MilitaryKnifeStabHook.stab = user -> {
+            HitResult hit = ProjectileUtil.getCollision(user,
+                    entity -> entity instanceof PlayerEntity target && GameFunctions.isPlayerAliveAndSurvival(target), 3.0);
+            if (hit instanceof EntityHitResult entityHit) {
+                ClientPlayNetworking.send(new MilitaryKnifeStabPayload(entityHit.getEntity().getId()));
+            } else if (hit instanceof BlockHitResult blockHit) {
+                RevolverItem.findSleepingPlayerOnBed(user.getWorld(), blockHit)
+                        .ifPresent(target -> ClientPlayNetworking.send(new MilitaryKnifeStabPayload(target.getId())));
+            }
         };
 
         GetInstinctHighlight.EVENT.register(target -> {
