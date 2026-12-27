@@ -2,7 +2,7 @@
 
 面向 Minecraft 1.21.1 Fabric 的 Wathe / Noelle's Roles / SparkWitch 附属模组，为 Spark 列车谋杀案整合包新增职业，并优化、补全部分原版职业的机制。
 
-- 当前版本：`1.1+1.21.1`
+- 当前版本：`1.2-beta+1.21.1`
 - 模组 ID：`noellesaddon`
 - 支持语言：简体中文 / English
 

@@ -77,7 +77,7 @@ public final class AddonAbilities {
             if (!attacker.getMainHandStack().isOf(AddonItems.MILITARY_KNIFE)) {
                 return false;
             }
-            if (attacker instanceof ServerPlayerEntity serverPlayer && attacker.getAttackCooldownProgress(0.5F) > 0.9F) {
+            if (attacker != victim && attacker instanceof ServerPlayerEntity) {
                 MilitaryKnifeItem.consumeUses(attacker.getMainHandStack(), MilitaryKnifeItem.KNOCKBACK_COST);
             }
             return true;
