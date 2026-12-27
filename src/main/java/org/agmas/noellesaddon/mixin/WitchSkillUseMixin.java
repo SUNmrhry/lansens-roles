@@ -13,7 +13,7 @@ import java.util.UUID;
 public class WitchSkillUseMixin {
     @Inject(method = "use", at = @At("HEAD"), cancellable = true)
     private static void noellesaddon$prophetUse(ServerPlayerEntity player, Optional<UUID> targetUuid, CallbackInfoReturnable<Boolean> cir) {
-        if (AddonProphet.isProphet(player)) {
+        if (AddonProphet.isProphet(player) && AddonProphet.isEnabled(player.getWorld())) {
             cir.setReturnValue(true);
         }
     }

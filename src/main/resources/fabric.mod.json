@@ -11,6 +11,9 @@
     "DeepSeek Harness"
   ],
   "license": "LGPL-3.0-or-later",
+  "icon": "assets/noellesaddon/icon.png",
+  "homepage": "https://github.com/SUNmrhry/lansens-roles",
+  "sources": "https://github.com/SUNmrhry/lansens-roles",
   "environment": "*",
   "entrypoints": {
     "main": [

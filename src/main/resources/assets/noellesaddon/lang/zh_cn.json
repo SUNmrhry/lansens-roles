@@ -70,5 +70,6 @@
   "commands.noellesaddon.lr.set": "已将本模组扩展「%s」设置为%s",
   "commands.noellesaddon.lr.enabled": "开启",
   "commands.noellesaddon.lr.disabled": "关闭",
-  "commands.noellesaddon.lr.invalid": "未知的职业：%s（可用：jester、pathogen、attendant、party_animal、silencer、all）"
+  "commands.noellesaddon.lr.invalid": "未知的职业：%s（可用：jester、pathogen、attendant、party_animal、silencer、prophet、all）",
+  "modmenu.nameTranslation.noellesaddon": "Lansen’s Roles"
 }

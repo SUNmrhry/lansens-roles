@@ -72,6 +72,15 @@
             {
               "type": "bullet",
               "text": "已标记角色死亡后，你可透视其尸体位置持续 60 秒（仅你可见，先知颜色边框），时间到后消失。"
+            },
+            {
+              "type": "section",
+              "text": "Lansen’s Roles 说明",
+              "tone": "item"
+            },
+            {
+              "type": "bullet",
+              "text": "以上内容仅在安装 Lansen’s Roles 时生效，可用指令 /wathe:gameSettings set lr prophet false 关闭本模组对先知的修改，恢复 SparkWitch 原版先知。"
             }
           ]
         }
@@ -82,7 +91,7 @@
         "noellesaddon"
       ],
       "color": "#D4AF37",
-      "order": 270
+      "order": 103
     }
   ]
 }

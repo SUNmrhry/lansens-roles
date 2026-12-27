@@ -70,5 +70,6 @@
   "commands.noellesaddon.lr.set": "Set addon extension '%s' to %s",
   "commands.noellesaddon.lr.enabled": "enabled",
   "commands.noellesaddon.lr.disabled": "disabled",
-  "commands.noellesaddon.lr.invalid": "Unknown role: %s (available: jester, pathogen, attendant, party_animal, silencer, all)"
+  "commands.noellesaddon.lr.invalid": "Unknown role: %s (available: jester, pathogen, attendant, party_animal, silencer, prophet, all)",
+  "modmenu.nameTranslation.noellesaddon": "Lansen’s Roles"
 }

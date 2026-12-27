@@ -12,6 +12,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
+import net.minecraft.world.World;
 import org.agmas.noellesroles.taotie.SwallowedPlayerComponent;
 import java.util.UUID;
 
@@ -31,16 +32,23 @@ public final class AddonProphet {
         return role != null && role.identifier().equals(ROLE_ID);
     }
 
+    public static boolean isEnabled(World world) {
+        return AddonWorldSettings.KEY.get(world).prophet;
+    }
+
     public static int getCooldown(PlayerEntity player) {
         return WitchPlayerComponent.KEY.get(player).getCooldownTicks();
     }
 
     public static boolean isSpectating(PlayerEntity player) {
         AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(player);
-        return state.prophetSpectateTicks > 0 && state.prophetTarget != null;
+        return isEnabled(player.getWorld()) && state.prophetSpectateTicks > 0 && state.prophetTarget != null;
     }
 
     public static void use(ServerPlayerEntity player, UUID selectedTarget) {
+        if (!isEnabled(player.getWorld())) {
+            return;
+        }
         if (!isProphet(player) || !GameFunctions.isPlayerPlayingAndAlive(player)
                 || SwallowedPlayerComponent.isPlayerSwallowed(player)) {
             return;
@@ -93,6 +101,18 @@ public final class AddonProphet {
     public static void tick(MinecraftServer server) {
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
             AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(player);
+            if (!isEnabled(player.getWorld())) {
+                if (state.prophetMarked || state.prophetTarget != null || state.prophetSpectateTicks > 0
+                        || state.prophetCorpseTarget != null || state.prophetCorpseTicks > 0) {
+                    state.prophetMarked = false;
+                    state.prophetTarget = null;
+                    state.prophetSpectateTicks = 0;
+                    state.prophetCorpseTarget = null;
+                    state.prophetCorpseTicks = 0;
+                    state.sync();
+                }
+                continue;
+            }
             if (state.prophetCorpseTicks > 0) {
                 state.prophetCorpseTicks--;
                 if (state.prophetCorpseTicks <= 0) {
@@ -120,6 +140,9 @@ public final class AddonProphet {
     }
 
     public static void onKill(ServerPlayerEntity victim, ServerPlayerEntity killer) {
+        if (!isEnabled(victim.getWorld())) {
+            return;
+        }
         GameWorldComponent game = GameWorldComponent.KEY.get(victim.getWorld());
         for (ServerPlayerEntity player : victim.getServer().getPlayerManager().getPlayerList()) {
             if (!isProphet(player) || !GameFunctions.isPlayerPlayingAndAlive(player)) {
