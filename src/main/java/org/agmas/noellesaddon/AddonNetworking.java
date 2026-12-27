@@ -3,10 +3,13 @@ package org.agmas.noellesaddon;
 import dev.doctor4t.wathe.game.GameConstants;
 import dev.doctor4t.wathe.index.WatheSounds;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.world.World;
 
 public final class AddonNetworking {
     public static void register() {
@@ -16,10 +19,34 @@ public final class AddonNetworking {
         PayloadTypeRegistry.playC2S().register(FakeGunShootPayload.ID, FakeGunShootPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(FakeGunShootPayload.ID, (payload, context) -> shootFakeGun(context.player()));
 
-        PayloadTypeRegistry.playC2S().register(ConductorInspectPayload.ID, ConductorInspectPayload.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(ConductorInspectPayload.ID, (payload, context) -> AddonConductor.inspect(context.player(), payload.targetId()));
+        PayloadTypeRegistry.playC2S().register(AttendantInspectPayload.ID, AttendantInspectPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(AttendantInspectPayload.ID, (payload, context) -> AddonAttendant.inspect(context.player(), payload.targetId()));
 
-        PayloadTypeRegistry.playS2C().register(ConductorInspectS2CPayload.ID, ConductorInspectS2CPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(PathogenSelfInfectPayload.ID, PathogenSelfInfectPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(PathogenSelfInfectPayload.ID, (payload, context) -> NoellesRolesCompat.selfInfect(context.player()));
+
+        PayloadTypeRegistry.playC2S().register(PurifyPayload.ID, PurifyPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(PurifyPayload.ID, (payload, context) -> AddonPreacher.start(context.player(), payload.targetId()));
+
+        PayloadTypeRegistry.playS2C().register(AttendantInspectS2CPayload.ID, AttendantInspectS2CPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(WorldSettingsS2CPayload.ID, WorldSettingsS2CPayload.CODEC);
+
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> sendSettings(handler.player));
+    }
+
+    public static void sendSettings(ServerPlayerEntity player) {
+        AddonWorldSettings settings = AddonWorldSettings.KEY.get(player.getWorld());
+        ServerPlayNetworking.send(player, new WorldSettingsS2CPayload(settings.jester, settings.pathogen, settings.attendant));
+    }
+
+    public static void broadcastSettings(World world) {
+        if (world instanceof ServerWorld serverWorld) {
+            AddonWorldSettings settings = AddonWorldSettings.KEY.get(serverWorld);
+            WorldSettingsS2CPayload payload = new WorldSettingsS2CPayload(settings.jester, settings.pathogen, settings.attendant);
+            for (ServerPlayerEntity player : serverWorld.getPlayers()) {
+                ServerPlayNetworking.send(player, payload);
+            }
+        }
     }
 
     private static void shootFakeGun(ServerPlayerEntity player) {

@@ -8,6 +8,7 @@ import dev.doctor4t.wathe.command.GameSettingsCommand;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.text.Text;
+import org.agmas.noellesaddon.AddonNetworking;
 import org.agmas.noellesaddon.AddonWorldSettings;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -31,7 +32,7 @@ public class GameSettingsCommandMixin {
                         .suggests((context, builder) -> {
                             builder.suggest("jester");
                             builder.suggest("pathogen");
-                            builder.suggest("conductor");
+                            builder.suggest("attendant");
                             builder.suggest("all");
                             return builder.buildFuture();
                         })
@@ -47,17 +48,18 @@ public class GameSettingsCommandMixin {
         switch (role) {
             case "jester" -> settings.jester = enabled;
             case "pathogen" -> settings.pathogen = enabled;
-            case "conductor" -> settings.conductor = enabled;
+            case "attendant" -> settings.attendant = enabled;
             case "all" -> {
                 settings.jester = enabled;
                 settings.pathogen = enabled;
-                settings.conductor = enabled;
+                settings.attendant = enabled;
             }
             default -> {
                 context.getSource().sendError(Text.translatable("commands.noellesaddon.lr.invalid", role));
                 return 0;
             }
         }
+        AddonNetworking.broadcastSettings(context.getSource().getWorld());
         context.getSource().sendFeedback(() -> Text.translatable("commands.noellesaddon.lr.set", role,
                 Text.translatable(enabled ? "commands.noellesaddon.lr.enabled" : "commands.noellesaddon.lr.disabled")), true);
         return 1;

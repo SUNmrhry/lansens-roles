@@ -1,30 +1,30 @@
 {
   "entries": [
     {
-      "id": "noellesroles:conductor",
+      "id": "noellesroles:attendant",
       "tab": "ROLE",
       "sourceModId": "noellesroles",
-      "nameKey": "announcement.role.conductor",
+      "nameKey": "announcement.role.attendant",
       "summaryKey": "guidebook.sparkassist.content.role.overview",
       "pages": [
         {
           "blocks": [
             {
               "type": "quote",
-              "text": "身为列车长，你的首要任务是维持秩序，保障乘客安全。"
+              "text": "你的册子记录了每一个人。"
             },
             {
               "type": "section",
-              "text": "列车长万能钥匙",
+              "text": "初始物品",
               "tone": "item"
             },
             {
               "type": "bullet",
-              "text": "初始携带【列车长万能钥匙】，可以打开列车上的任何门。"
+              "text": "【乘客名单】会显示每位玩家所在的房间。"
             },
             {
               "type": "bullet",
-              "text": "钥匙拿在手中时对其他玩家可见；死亡后会掉落，也能被其他玩家捡起。"
+              "text": "【手电筒】可以照亮一定范围；手持且开启时，免疫熄灯带来的负面效果。"
             }
           ]
         },
@@ -32,7 +32,8 @@
           "blocks": [
             {
               "type": "section",
-              "text": "被动技能 · 任务奖励（Lansen’s Roles）"
+              "text": "被动技能 · 任务奖励（Lansen’s Roles）",
+              "tone": "money"
             },
             {
               "type": "bullet",
@@ -40,7 +41,7 @@
             },
             {
               "type": "section",
-              "text": "主动技能 · 检视（Lansen’s Roles）",
+              "text": "主动技能 · 检票（Lansen’s Roles）",
               "tone": "money"
             },
             {
@@ -49,7 +50,7 @@
             },
             {
               "type": "bullet",
-              "text": "被查看的物品会显示在屏幕中央的方框中，光标移上去可看到与该玩家看到的完全相同的物品信息。"
+              "text": "被查看的物品会显示在屏幕中央的检票框中，光标移上去可看到与该玩家看到的完全相同的物品信息。"
             },
             {
               "type": "bullet",
@@ -57,7 +58,11 @@
             },
             {
               "type": "bullet",
-              "text": "以上内容仅在安装 Lansen’s Roles 时生效，可用指令 /wathe:gameSettings set lr conductor false 关闭。"
+              "text": "右下角会提示当前检票状态（可检票 / 金币不足 / 剩余冷却），右上角显示金币数量。"
+            },
+            {
+              "type": "bullet",
+              "text": "以上内容仅在安装 Lansen’s Roles 时生效，可用指令 /wathe:gameSettings set lr attendant false 关闭。"
             }
           ]
         }
@@ -67,8 +72,8 @@
         "noellesroles",
         "noellesaddon"
       ],
-      "color": "#FFCD54",
-      "order": 40
+      "color": "#6495ED",
+      "order": 160
     }
   ]
 }

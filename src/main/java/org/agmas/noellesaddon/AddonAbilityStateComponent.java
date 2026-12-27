@@ -18,8 +18,12 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
     public boolean available;
     public boolean enabled;
     public boolean used;
-    public int conductorCooldown;
+    public int attendantCooldown;
     public boolean pathogenSelfUsed;
+    public int purifyCooldown;
+    public int purifyTicks;
+    public int holyTicks;
+    public boolean holyAbsorbed;
 
     public AddonAbilityStateComponent(PlayerEntity player) {
         this.player = player;
@@ -36,8 +40,12 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         this.available = false;
         this.enabled = false;
         this.used = false;
-        this.conductorCooldown = 0;
+        this.attendantCooldown = 0;
         this.pathogenSelfUsed = false;
+        this.purifyCooldown = 0;
+        this.purifyTicks = 0;
+        this.holyTicks = 0;
+        this.holyAbsorbed = false;
         this.sync();
     }
 
@@ -50,8 +58,12 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         tag.putBoolean("available", this.available);
         tag.putBoolean("enabled", this.enabled);
         tag.putBoolean("used", this.used);
-        tag.putInt("conductorCooldown", this.conductorCooldown);
+        tag.putInt("attendantCooldown", this.attendantCooldown);
         tag.putBoolean("pathogenSelfUsed", this.pathogenSelfUsed);
+        tag.putInt("purifyCooldown", this.purifyCooldown);
+        tag.putInt("purifyTicks", this.purifyTicks);
+        tag.putInt("holyTicks", this.holyTicks);
+        tag.putBoolean("holyAbsorbed", this.holyAbsorbed);
     }
 
     @Override
@@ -59,7 +71,11 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         this.available = tag.getBoolean("available");
         this.enabled = tag.getBoolean("enabled");
         this.used = tag.getBoolean("used");
-        this.conductorCooldown = tag.getInt("conductorCooldown");
+        this.attendantCooldown = tag.getInt("attendantCooldown");
         this.pathogenSelfUsed = tag.getBoolean("pathogenSelfUsed");
+        this.purifyCooldown = tag.getInt("purifyCooldown");
+        this.purifyTicks = tag.getInt("purifyTicks");
+        this.holyTicks = tag.getInt("holyTicks");
+        this.holyAbsorbed = tag.getBoolean("holyAbsorbed");
     }
 }

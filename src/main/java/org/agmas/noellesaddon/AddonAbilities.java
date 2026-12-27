@@ -18,7 +18,6 @@ import net.minecraft.util.Identifier;
 
 public final class AddonAbilities {
     public static final Identifier JESTER_ID = Identifier.of("noellesroles", "jester");
-    public static final Identifier CONDUCTOR_ID = Identifier.of("noellesroles", "conductor");
 
     public static void register() {
         RoleAssigned.EVENT.register((player, role) -> {
@@ -33,14 +32,21 @@ public final class AddonAbilities {
                     player.giveItemStack(new ItemStack(AddonItems.FAKE_KNIFE));
                     player.giveItemStack(new ItemStack(AddonItems.FAKE_REVOLVER));
                 }
-            } else if (role != null && role.identifier().equals(CONDUCTOR_ID)) {
-                if (AddonWorldSettings.KEY.get(player.getWorld()).conductor) {
-                    state.conductorCooldown = AddonConductor.INITIAL_COOLDOWN;
+            } else if (role != null && role.identifier().equals(AddonAttendant.ROLE_ID)) {
+                if (AddonWorldSettings.KEY.get(player.getWorld()).attendant) {
+                    state.attendantCooldown = AddonAttendant.INITIAL_COOLDOWN;
+                    state.sync();
                 }
             }
         });
 
         KillPlayer.BEFORE.register((victim, killer, deathReason) -> {
+            AddonAbilityStateComponent victimState = AddonAbilityStateComponent.KEY.get(victim);
+            if (victimState.holyTicks > 0) {
+                victimState.holyAbsorbed = true;
+                victimState.sync();
+                return KillPlayer.KillResult.cancel();
+            }
             if (killer == null || killer == victim) {
                 return null;
             }
@@ -84,9 +90,9 @@ public final class AddonAbilities {
 
         TaskComplete.EVENT.register((player, taskType) -> {
             GameWorldComponent game = GameWorldComponent.KEY.get(player.getWorld());
-            if (game.isRole(player, AddonRoles.SOLDIER)) {
+            if (game.isRole(player, AddonRoles.SOLDIER) || game.isRole(player, AddonRoles.PREACHER)) {
                 PlayerShopComponent.KEY.get(player).addToBalance(50);
-            } else if (isConductor(game, player) && AddonWorldSettings.KEY.get(player.getWorld()).conductor) {
+            } else if (isAttendant(game, player) && AddonWorldSettings.KEY.get(player.getWorld()).attendant) {
                 PlayerShopComponent.KEY.get(player).addToBalance(50);
             }
         });
@@ -94,8 +100,11 @@ public final class AddonAbilities {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
                 AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(player);
-                if (state.conductorCooldown > 0) {
-                    state.conductorCooldown--;
+                if (state.attendantCooldown > 0) {
+                    state.attendantCooldown--;
+                    if (state.attendantCooldown % 20 == 0) {
+                        state.sync();
+                    }
                 }
                 if (player.getWorld() instanceof ServerWorld world && world.getTime() % 200L == 0L) {
                     GameWorldComponent game = GameWorldComponent.KEY.get(world);
@@ -104,6 +113,7 @@ public final class AddonAbilities {
                     }
                 }
             }
+            AddonPreacher.tick(server);
         });
 
         GameEvents.ON_FINISH_FINALIZE.register((world, game) -> {
@@ -133,8 +143,8 @@ public final class AddonAbilities {
         AddonAbilityStateComponent.KEY.get(player).set(false, false, true);
     }
 
-    private static boolean isConductor(GameWorldComponent game, PlayerEntity player) {
+    private static boolean isAttendant(GameWorldComponent game, PlayerEntity player) {
         Role role = game.getRole(player);
-        return role != null && role.identifier().equals(CONDUCTOR_ID);
+        return role != null && role.identifier().equals(AddonAttendant.ROLE_ID);
     }
 }

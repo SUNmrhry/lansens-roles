@@ -14,27 +14,27 @@ import net.minecraft.util.Identifier;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class AddonConductor {
-    public static final Identifier ROLE_ID = Identifier.of("noellesroles", "conductor");
+public final class AddonAttendant {
+    public static final Identifier ROLE_ID = Identifier.of("noellesroles", "attendant");
     public static final int INITIAL_COOLDOWN = 60 * 20;
     public static final int COOLDOWN = 90 * 20;
     public static final int COST = 150;
 
-    public static boolean isConductor(GameWorldComponent game, PlayerEntity player) {
+    public static boolean isAttendant(GameWorldComponent game, PlayerEntity player) {
         Role role = game.getRole(player);
         return role != null && role.identifier().equals(ROLE_ID);
     }
 
     public static void inspect(ServerPlayerEntity player, int targetId) {
         GameWorldComponent game = GameWorldComponent.KEY.get(player.getWorld());
-        if (!isConductor(game, player) || !AddonWorldSettings.KEY.get(player.getWorld()).conductor) {
+        if (!isAttendant(game, player) || !AddonWorldSettings.KEY.get(player.getWorld()).attendant) {
             return;
         }
         if (!GameFunctions.isPlayerPlayingAndAlive(player)) {
             return;
         }
         AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(player);
-        if (state.conductorCooldown > 0) {
+        if (state.attendantCooldown > 0) {
             return;
         }
         Entity entity = player.getWorld().getEntityById(targetId);
@@ -56,9 +56,9 @@ public final class AddonConductor {
             return;
         }
         shop.addToBalance(-COST);
-        state.conductorCooldown = COOLDOWN;
+        state.attendantCooldown = COOLDOWN;
         state.sync();
         ItemStack revealed = inventory.getStack(slots.get(player.getRandom().nextInt(slots.size()))).copy();
-        ServerPlayNetworking.send(player, new ConductorInspectS2CPayload(revealed));
+        ServerPlayNetworking.send(player, new AttendantInspectS2CPayload(revealed));
     }
 }

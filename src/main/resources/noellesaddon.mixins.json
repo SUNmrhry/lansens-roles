@@ -1,11 +1,10 @@
 {
   "required": true,
-  "minVersion": "0.8",
   "package": "org.agmas.noellesaddon.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "GameSettingsCommandMixin",
-    "NoellesRolesAbilityMixin",
+    "LivingEntityMixin",
     "ServerPlayerInteractionManagerMixin"
   ],
   "client": [

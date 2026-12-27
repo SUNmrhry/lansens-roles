@@ -15,7 +15,7 @@ public class AddonWorldSettings implements Component {
 
     public boolean jester = true;
     public boolean pathogen = true;
-    public boolean conductor = true;
+    public boolean attendant = true;
 
     public AddonWorldSettings() {
     }
@@ -24,13 +24,13 @@ public class AddonWorldSettings implements Component {
     public void writeToNbt(@NotNull NbtCompound tag, RegistryWrapper.WrapperLookup registryLookup) {
         tag.putBoolean("jester", this.jester);
         tag.putBoolean("pathogen", this.pathogen);
-        tag.putBoolean("conductor", this.conductor);
+        tag.putBoolean("attendant", this.attendant);
     }
 
     @Override
     public void readFromNbt(@NotNull NbtCompound tag, RegistryWrapper.WrapperLookup registryLookup) {
         this.jester = !tag.contains("jester") || tag.getBoolean("jester");
         this.pathogen = !tag.contains("pathogen") || tag.getBoolean("pathogen");
-        this.conductor = !tag.contains("conductor") || tag.getBoolean("conductor");
+        this.attendant = !tag.contains("attendant") || tag.getBoolean("attendant");
     }
 }

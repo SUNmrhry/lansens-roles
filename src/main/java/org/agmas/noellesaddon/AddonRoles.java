@@ -7,6 +7,7 @@ import net.minecraft.entity.player.PlayerEntity;
 
 public final class AddonRoles {
     public static final int NEUTRAL_COLOR = 0x4B6E4B;
+    public static final int PREACHER_COLOR = 0xE6D8A8;
 
     public static final Role LIEUTENANT = WatheRoles.registerRole(new Role(
             NoellesAddon.id("lieutenant"),
@@ -22,6 +23,16 @@ public final class AddonRoles {
             NoellesAddon.id("soldier"),
             NEUTRAL_COLOR,
             false,
+            false,
+            Role.MoodType.REAL,
+            WatheRoles.CIVILIAN.getMaxSprintTime(),
+            false
+    ));
+
+    public static final Role PREACHER = WatheRoles.registerRole(new Role(
+            NoellesAddon.id("preacher"),
+            PREACHER_COLOR,
+            true,
             false,
             Role.MoodType.REAL,
             WatheRoles.CIVILIAN.getMaxSprintTime(),
