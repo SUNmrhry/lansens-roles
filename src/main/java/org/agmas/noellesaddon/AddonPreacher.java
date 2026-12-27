@@ -19,7 +19,7 @@ public final class AddonPreacher {
     public static final Identifier ROLE_ID = Identifier.of("noellesaddon", "preacher");
     public static final int CHANNEL_TICKS = 100;
     public static final int INITIAL_COOLDOWN = 60 * 20;
-    public static final int SUCCESS_COOLDOWN = 90 * 20;
+    public static final int SUCCESS_COOLDOWN = 150 * 20;
     public static final int CANCEL_COOLDOWN = 15 * 20;
     public static final int COST = 150;
     public static final int HOLY_TICKS = 20 * 20;

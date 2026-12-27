@@ -16,7 +16,8 @@
     "MoodRendererMixin",
     "MoodTaskRendererMixin",
     "NoellesRolesHudMixin",
-    "RoleNameRendererMixin"
+    "RoleNameRendererMixin",
+    "ScreenAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

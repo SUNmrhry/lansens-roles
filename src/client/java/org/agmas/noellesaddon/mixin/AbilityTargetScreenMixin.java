@@ -2,20 +2,17 @@ package org.agmas.noellesaddon.mixin;
 
 import dev.doctor4t.wathe.cca.GameWorldComponent;
 import dev.doctor4t.wathe.client.gui.screen.ingame.LimitedInventoryScreen;
-import dev.doctor4t.wathe.game.GameFunctions;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.Drawable;
-import net.minecraft.client.gui.Element;
-import net.minecraft.client.gui.Selectable;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.entity.player.PlayerEntity;
 import org.agmas.noellesaddon.NoellesRolesCompat;
 import org.agmas.noellesaddon.client.AbilityTargetWidget;
 import org.agmas.noellesaddon.client.AddonClientSettings;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.gen.Invoker;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -23,38 +20,28 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-@Mixin(Screen.class)
+@Mixin(LimitedInventoryScreen.class)
 public abstract class AbilityTargetScreenMixin {
     @Shadow
-    protected int width;
-    @Shadow
-    protected int height;
-
-    @Invoker("addDrawableChild")
-    protected abstract <T extends Element & Drawable & Selectable> T noellesaddon$addDrawableChild(T element);
+    @Final
+    public ClientPlayerEntity player;
 
     @Inject(method = "init()V", at = @At("TAIL"))
     private void noellesaddon$addAbilityTargets(CallbackInfo ci) {
-        if (!((Object) this instanceof LimitedInventoryScreen screen)) {
-            return;
-        }
-        boolean silencer = NoellesRolesCompat.isSilencer(screen.player) && AddonClientSettings.silencer;
-        boolean partyAnimal = NoellesRolesCompat.isPartyAnimal(screen.player) && AddonClientSettings.partyAnimal;
+        PlayerEntity self = this.player;
+        boolean silencer = NoellesRolesCompat.isSilencer(self) && AddonClientSettings.silencer;
+        boolean partyAnimal = NoellesRolesCompat.isPartyAnimal(self) && AddonClientSettings.partyAnimal;
         if (!silencer && !partyAnimal) {
             return;
         }
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client.world == null || client.getNetworkHandler() == null) {
+        if (client.getNetworkHandler() == null) {
             return;
         }
-        GameWorldComponent game = GameWorldComponent.KEY.get(client.world);
+        GameWorldComponent game = GameWorldComponent.KEY.get(self.getWorld());
         List<UUID> targets = new ArrayList<>();
         for (UUID uuid : game.getAllPlayers()) {
-            if (uuid.equals(screen.player.getUuid())) {
-                continue;
-            }
-            PlayerEntity target = client.world.getPlayerByUuid(uuid);
-            if (target == null || !GameFunctions.isPlayerPlayingAndAlive(target)) {
+            if (uuid.equals(self.getUuid()) || game.isPlayerDead(uuid)) {
                 continue;
             }
             if (client.getNetworkHandler().getPlayerListEntry(uuid) == null) {
@@ -62,18 +49,18 @@ public abstract class AbilityTargetScreenMixin {
             }
             targets.add(uuid);
         }
+        Screen screen = (Screen) (Object) this;
+        ScreenAccessor accessor = (ScreenAccessor) (Object) this;
         int total = targets.size();
         for (int i = 0; i < total; i++) {
             UUID uuid = targets.get(i);
-            PlayerEntity target = client.world.getPlayerByUuid(uuid);
             PlayerListEntry entry = client.getNetworkHandler().getPlayerListEntry(uuid);
-            if (target == null || entry == null) {
+            if (entry == null) {
                 continue;
             }
-            int x = calculateGridX(this.width, total, i);
-            int y = calculateGridY(this.height, total, i);
-            AbilityTargetWidget widget = new AbilityTargetWidget(x, y, uuid, target.getId(), entry.getDisplayName());
-            this.noellesaddon$addDrawableChild(widget);
+            int x = calculateGridX(screen.width, total, i);
+            int y = calculateGridY(screen.height, total, i);
+            accessor.noellesaddon$addDrawableChild(new AbilityTargetWidget(x, y, uuid, entry.getDisplayName()));
         }
     }
 

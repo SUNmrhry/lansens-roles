@@ -29,7 +29,7 @@ public final class AddonNetworking {
         ServerPlayNetworking.registerGlobalReceiver(PurifyPayload.ID, (payload, context) -> AddonPreacher.start(context.player(), payload.targetId()));
 
         PayloadTypeRegistry.playC2S().register(AbilityTargetPayload.ID, AbilityTargetPayload.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(AbilityTargetPayload.ID, (payload, context) -> AddonRoleAbilities.onTarget(context.player(), payload.targetId()));
+        ServerPlayNetworking.registerGlobalReceiver(AbilityTargetPayload.ID, (payload, context) -> AddonRoleAbilities.onTarget(context.player(), payload.targetUuid()));
 
         PayloadTypeRegistry.playS2C().register(AttendantInspectS2CPayload.ID, AttendantInspectS2CPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(WorldSettingsS2CPayload.ID, WorldSettingsS2CPayload.CODEC);

@@ -17,8 +17,8 @@ public class AbilityTargetWidget extends ButtonWidget {
     private final UUID targetUuid;
     private final Text targetName;
 
-    public AbilityTargetWidget(int x, int y, UUID targetUuid, int targetEntityId, Text targetName) {
-        super(x, y, 16, 16, targetName, button -> ClientPlayNetworking.send(new AbilityTargetPayload(targetEntityId)), DEFAULT_NARRATION_SUPPLIER);
+    public AbilityTargetWidget(int x, int y, UUID targetUuid, Text targetName) {
+        super(x, y, 16, 16, targetName, button -> ClientPlayNetworking.send(new AbilityTargetPayload(targetUuid)), DEFAULT_NARRATION_SUPPLIER);
         this.targetUuid = targetUuid;
         this.targetName = targetName;
         this.setTooltip(Tooltip.of(targetName));

@@ -5,7 +5,6 @@ import dev.doctor4t.wathe.cca.PlayerShopComponent;
 import dev.doctor4t.wathe.game.GameConstants;
 import dev.doctor4t.wathe.game.GameFunctions;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.ItemCooldownManager;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -27,6 +26,7 @@ import org.agmas.noellesroles.voice.HeliumBuzzPlayerComponent;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.UUID;
 
 public final class AddonRoleAbilities {
     public static final int SILENCER_COOLDOWN = 30 * 20;
@@ -34,9 +34,12 @@ public final class AddonRoleAbilities {
     private static final int BUZZ_TICKS = GameConstants.getInTicks(7, 30);
     private static final int FRENZY_REDUCTION_TICKS = 40 * 20;
 
-    public static void onTarget(ServerPlayerEntity player, int targetId) {
-        Entity entity = player.getWorld().getEntityById(targetId);
-        if (!(entity instanceof ServerPlayerEntity target) || target == player) {
+    public static void onTarget(ServerPlayerEntity player, UUID targetUuid) {
+        if (player.getServer() == null) {
+            return;
+        }
+        ServerPlayerEntity target = player.getServer().getPlayerManager().getPlayer(targetUuid);
+        if (target == null || target == player) {
             return;
         }
         if (NoellesRolesCompat.isSilencer(player)) {
