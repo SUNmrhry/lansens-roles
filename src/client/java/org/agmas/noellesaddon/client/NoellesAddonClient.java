@@ -7,6 +7,7 @@ import dev.doctor4t.wathe.cca.GameWorldComponent;
 import dev.doctor4t.wathe.cca.PlayerShopComponent;
 import dev.doctor4t.wathe.entity.PlayerBodyEntity;
 import dev.doctor4t.wathe.game.GameFunctions;
+import dev.doctor4t.wathe.item.KnifeItem;
 import dev.doctor4t.wathe.item.RevolverItem;
 import dev.doctor4t.wathe.util.GunShootPayload;
 import net.fabricmc.api.ClientModInitializer;
@@ -29,6 +30,7 @@ import net.minecraft.util.hit.BlockHitResult;
 import org.agmas.noellesaddon.AbilitySuccessS2CPayload;
 import org.agmas.noellesaddon.AbilityTogglePayload;
 import org.agmas.noellesaddon.AddonAbilityStateComponent;
+import org.agmas.noellesaddon.AddonItems;
 import org.agmas.noellesaddon.AddonAthlete;
 import org.agmas.noellesaddon.AddonAttendant;
 import org.agmas.noellesaddon.AddonPreacher;
@@ -222,6 +224,18 @@ public class NoellesAddonClient implements ClientModInitializer {
             }
             GameWorldComponent game = GameWorldComponent.KEY.get(client.world);
             AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(player);
+            if (client.options.getPerspective().isFirstPerson() && player.getMainHandStack().isOf(AddonItems.MILITARY_KNIFE)) {
+                int centerX = context.getScaledWindowWidth() / 2;
+                int centerY = context.getScaledWindowHeight() / 2;
+                if (!player.getItemCooldownManager().isCoolingDown(AddonItems.MILITARY_KNIFE)
+                        && KnifeItem.getKnifeTarget(player) instanceof EntityHitResult) {
+                    context.drawGuiTexture(Identifier.of("wathe", "hud/knife_attack"), centerX - 5, centerY + 5, 10, 7);
+                } else {
+                    float progress = 1.0F - player.getItemCooldownManager().getCooldownProgress(AddonItems.MILITARY_KNIFE, tickCounter.getTickDelta(true));
+                    context.drawGuiTexture(Identifier.of("wathe", "hud/knife_background"), centerX - 5, centerY + 5, 10, 7);
+                    context.drawGuiTexture(Identifier.of("wathe", "hud/knife_progress"), 10, 7, 0, 0, centerX - 5, centerY + 5, (int) (progress * 10.0F), 7);
+                }
+            }
             if (AddonClientSettings.prophet && AddonProphet.isProphet(player) && state.prophetSpectateTicks > 0) {
                 int width = context.getScaledWindowWidth();
                 int height = context.getScaledWindowHeight();

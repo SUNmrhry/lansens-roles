@@ -107,6 +107,6 @@ public class MilitaryKnifeItem extends Item {
 
     @Override
     public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType type) {
-        tooltip.add(Text.translatable("item.noellesaddon.military_knife.tooltip").formatted(Formatting.GRAY));
+        tooltip.add(Text.translatable("item.noellesaddon.military_knife.tooltip", getUses(stack)).formatted(Formatting.GRAY));
     }
 }
