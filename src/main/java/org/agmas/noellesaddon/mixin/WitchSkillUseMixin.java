@@ -14,7 +14,7 @@ public class WitchSkillUseMixin {
     @Inject(method = "use", at = @At("HEAD"), cancellable = true)
     private static void noellesaddon$prophetUse(ServerPlayerEntity player, Optional<UUID> targetUuid, CallbackInfoReturnable<Boolean> cir) {
         if (AddonProphet.isProphet(player)) {
-            cir.setReturnValue(AddonProphet.use(player));
+            cir.setReturnValue(true);
         }
     }
 }

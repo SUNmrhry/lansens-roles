@@ -2,8 +2,10 @@ package org.agmas.noellesaddon.client;
 
 import dev.doctor4t.wathe.api.Role;
 import dev.doctor4t.wathe.api.event.GetInstinctHighlight;
+import dev.doctor4t.wathe.api.event.ShouldAllowSuppressedKey;
 import dev.doctor4t.wathe.cca.GameWorldComponent;
 import dev.doctor4t.wathe.cca.PlayerShopComponent;
+import dev.doctor4t.wathe.entity.PlayerBodyEntity;
 import dev.doctor4t.wathe.game.GameFunctions;
 import dev.doctor4t.wathe.item.RevolverItem;
 import dev.doctor4t.wathe.util.GunShootPayload;
@@ -26,6 +28,7 @@ import net.minecraft.util.hit.HitResult;
 import org.agmas.noellesaddon.AbilitySuccessS2CPayload;
 import org.agmas.noellesaddon.AbilityTogglePayload;
 import org.agmas.noellesaddon.AddonAbilityStateComponent;
+import org.agmas.noellesaddon.AddonAthlete;
 import org.agmas.noellesaddon.AddonAttendant;
 import org.agmas.noellesaddon.AddonPreacher;
 import org.agmas.noellesaddon.AddonProphet;
@@ -39,6 +42,7 @@ import org.agmas.noellesaddon.NoellesAddon;
 import org.agmas.noellesaddon.NoellesRolesCompat;
 import org.agmas.noellesaddon.PathogenSelfInfectPayload;
 import org.agmas.noellesaddon.ProphetDeathS2CPayload;
+import org.agmas.noellesaddon.ProphetUsePayload;
 import org.agmas.noellesaddon.PurifyPayload;
 import org.agmas.noellesaddon.WorldSettingsS2CPayload;
 import org.lwjgl.glfw.GLFW;
@@ -61,6 +65,11 @@ public class NoellesAddonClient implements ClientModInitializer {
                 GLFW.GLFW_KEY_G,
                 "category.wathe.keybinds"
         ));
+
+        ShouldAllowSuppressedKey.EVENT.register(keyBinding -> {
+            MinecraftClient client = MinecraftClient.getInstance();
+            return client.player != null && keyBinding == client.options.jumpKey && AddonAthlete.isAthlete(client.player);
+        });
 
         ClientPlayNetworking.registerGlobalReceiver(AttendantInspectS2CPayload.ID, (payload, context) ->
                 context.client().execute(() -> context.client().setScreen(new AttendantInspectScreen(payload.stack()))));
@@ -129,6 +138,8 @@ public class NoellesAddonClient implements ClientModInitializer {
                     ClientPlayNetworking.send(new PathogenSelfInfectPayload());
                 } else if (ownRole == AddonRoles.PREACHER) {
                     ClientPlayNetworking.send(new PurifyPayload(findPurifyTarget(client.player)));
+                } else if (AddonProphet.isProphet(client.player)) {
+                    ClientPlayNetworking.send(new ProphetUsePayload(findProphetTarget(client.player)));
                 } else {
                     ClientPlayNetworking.send(new AbilityTogglePayload());
                 }
@@ -156,6 +167,13 @@ public class NoellesAddonClient implements ClientModInitializer {
             }
             GameWorldComponent game = GameWorldComponent.KEY.get(client.world);
             Role role = game.getRole(client.player);
+            if (role != null && role.identifier().equals(AddonProphet.ROLE_ID)
+                    && target instanceof PlayerBodyEntity body) {
+                AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(client.player);
+                if (state.prophetCorpseTarget != null && state.prophetCorpseTarget.equals(body.getPlayerUuid())) {
+                    return GetInstinctHighlight.HighlightResult.always(role.color(), GetInstinctHighlight.HighlightResult.PRIORITY_HIGH);
+                }
+            }
             if (role == AddonRoles.LIEUTENANT) {
                 if (!(target instanceof PlayerEntity targetPlayer)) {
                     return null;
@@ -284,6 +302,11 @@ public class NoellesAddonClient implements ClientModInitializer {
                     line = Text.translatable("hud.noellesaddon.prophet.hint", abilityKey.getBoundKeyLocalizedText());
                     context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, prophetColor);
                 }
+            } else if (game.isRole(player, AddonRoles.ATHLETE)) {
+                Text line = state.athleteCooldown > 0
+                        ? Text.translatable("hud.noellesaddon.athlete.cooldown", (state.athleteCooldown + 19) / 20)
+                        : Text.translatable("hud.noellesaddon.athlete.hint", abilityKey.getBoundKeyLocalizedText());
+                context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, AddonRoles.ATHLETE_COLOR);
             } else if (game.isRole(player, AddonRoles.PREACHER)) {
                 Text line;
                 if (state.purifyTicks > 0) {
@@ -339,5 +362,15 @@ public class NoellesAddonClient implements ClientModInitializer {
             return target.getId();
         }
         return -1;
+    }
+
+    private static UUID findProphetTarget(PlayerEntity player) {
+        HitResult hit = ProjectileUtil.getCollision(player,
+                entity -> entity instanceof PlayerEntity target && target != player && GameFunctions.isPlayerPlayingAndAlive(target), 10.0);
+        if (hit instanceof EntityHitResult entityHit && entityHit.getEntity() instanceof PlayerEntity target
+                && player.getEyePos().distanceTo(hit.getPos()) <= 3.0) {
+            return target.getUuid();
+        }
+        return ProphetUsePayload.NONE;
     }
 }

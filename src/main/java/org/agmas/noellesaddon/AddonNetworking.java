@@ -28,6 +28,9 @@ public final class AddonNetworking {
         PayloadTypeRegistry.playC2S().register(PurifyPayload.ID, PurifyPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(PurifyPayload.ID, (payload, context) -> AddonPreacher.start(context.player(), payload.targetId()));
 
+        PayloadTypeRegistry.playC2S().register(ProphetUsePayload.ID, ProphetUsePayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(ProphetUsePayload.ID, (payload, context) -> AddonProphet.use(context.player(), payload.targetUuid()));
+
         PayloadTypeRegistry.playC2S().register(AbilityTargetPayload.ID, AbilityTargetPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(AbilityTargetPayload.ID, (payload, context) -> AddonRoleAbilities.onTarget(context.player(), payload.targetUuid()));
 

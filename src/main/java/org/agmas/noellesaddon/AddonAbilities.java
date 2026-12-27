@@ -41,6 +41,9 @@ public final class AddonAbilities {
                     state.attendantCooldown = AddonAttendant.INITIAL_COOLDOWN;
                     state.sync();
                 }
+            } else if (role == AddonRoles.ATHLETE) {
+                state.athleteCooldown = AddonAthlete.INITIAL_COOLDOWN;
+                state.sync();
             }
         });
 
@@ -134,6 +137,12 @@ public final class AddonAbilities {
                         state.sync();
                     }
                 }
+                if (state.athleteCooldown > 0) {
+                    state.athleteCooldown--;
+                    if (state.athleteCooldown % 20 == 0) {
+                        state.sync();
+                    }
+                }
                 if (player.getWorld() instanceof ServerWorld world && world.getTime() % 200L == 0L) {
                     GameWorldComponent game = GameWorldComponent.KEY.get(world);
                     if (game.isRole(player, AddonRoles.LIEUTENANT) && GameFunctions.isPlayerPlayingAndAlive(player)) {
@@ -156,6 +165,10 @@ public final class AddonAbilities {
 
     public static void toggle(PlayerEntity player) {
         GameWorldComponent game = GameWorldComponent.KEY.get(player.getWorld());
+        if (game.isRole(player, AddonRoles.ATHLETE) && player instanceof ServerPlayerEntity serverPlayer) {
+            AddonAthlete.use(serverPlayer);
+            return;
+        }
         if (!game.isRole(player, AddonRoles.LIEUTENANT)) {
             return;
         }

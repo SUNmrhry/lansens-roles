@@ -42,7 +42,11 @@ public abstract class AbilityTargetScreenMixin {
         GameWorldComponent game = GameWorldComponent.KEY.get(self.getWorld());
         List<UUID> targets = new ArrayList<>();
         for (UUID uuid : game.getAllPlayers()) {
-            if (uuid.equals(self.getUuid()) || game.isPlayerDead(uuid)) {
+            if (uuid.equals(self.getUuid())) {
+                if (!partyAnimal) {
+                    continue;
+                }
+            } else if (game.isPlayerDead(uuid)) {
                 continue;
             }
             if (client.getNetworkHandler().getPlayerListEntry(uuid) == null) {

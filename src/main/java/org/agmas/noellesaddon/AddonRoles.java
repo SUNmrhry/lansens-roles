@@ -39,6 +39,18 @@ public final class AddonRoles {
             false
     ));
 
+    public static final int ATHLETE_COLOR = 0xF0A030;
+
+    public static final Role ATHLETE = WatheRoles.registerRole(new Role(
+            NoellesAddon.id("athlete"),
+            ATHLETE_COLOR,
+            true,
+            false,
+            Role.MoodType.REAL,
+            -1,
+            false
+    ));
+
     public static void register() {
         SOLDIER.setAppearanceCondition(context -> false);
     }

@@ -39,13 +39,39 @@ public final class AddonRoleAbilities {
             return;
         }
         ServerPlayerEntity target = player.getServer().getPlayerManager().getPlayer(targetUuid);
-        if (target == null || target == player) {
+        if (target == null) {
+            return;
+        }
+        if (target == player) {
+            if (NoellesRolesCompat.isPartyAnimal(player)) {
+                selfBuzz(player);
+            }
             return;
         }
         if (NoellesRolesCompat.isSilencer(player)) {
             silence(player, target);
         } else if (NoellesRolesCompat.isPartyAnimal(player)) {
             buzz(player, target);
+        }
+    }
+
+    private static void selfBuzz(ServerPlayerEntity player) {
+        if (!canAct(player, AddonWorldSettings.KEY.get(player.getWorld()).partyAnimal)) {
+            return;
+        }
+        HeliumBuzzPlayerComponent buzz = HeliumBuzzPlayerComponent.KEY.get(player);
+        int currentLevel = buzz.isActive() ? buzz.getAmplifier() + 1 : 0;
+        if (currentLevel >= 3) {
+            player.sendMessage(Text.translatable("tip.partyanimal.maxed", player.getDisplayName()).formatted(Formatting.GREEN), true);
+            return;
+        }
+        int newLevel = currentLevel + 1;
+        buzz.apply(BUZZ_TICKS, newLevel - 1);
+        AbilityPlayerComponent.KEY.get(player).setCooldown(PARTY_ANIMAL_COOLDOWN);
+        player.sendMessage(Text.translatable("tip.partyanimal.self", newLevel).formatted(Formatting.GREEN), true);
+        ServerPlayNetworking.send(player, new AbilitySuccessS2CPayload(true, player.getDisplayName().getString()));
+        if (newLevel == 3) {
+            partyFrenzy(player);
         }
     }
 

@@ -7,21 +7,19 @@ import dev.doctor4t.wathe.cca.PlayerShopComponent;
 import dev.doctor4t.wathe.game.GameFunctions;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.hit.HitResult;
+import org.agmas.noellesroles.taotie.SwallowedPlayerComponent;
+import java.util.UUID;
 
 public final class AddonProphet {
     public static final Identifier ROLE_ID = Identifier.of("sparkwitch", "prophet");
     public static final int COOLDOWN = 90 * 20;
     public static final int SPECTATE_TICKS = 15 * 20;
     public static final int COST = 100;
-    public static final double MARK_RANGE = 3.0;
 
     private AddonProphet() {
     }
@@ -41,37 +39,53 @@ public final class AddonProphet {
         return state.prophetSpectateTicks > 0 && state.prophetTarget != null;
     }
 
-    public static boolean use(ServerPlayerEntity player) {
-        if (!isProphet(player) || !GameFunctions.isPlayerPlayingAndAlive(player)) {
-            return false;
+    public static void use(ServerPlayerEntity player, UUID selectedTarget) {
+        if (!isProphet(player) || !GameFunctions.isPlayerPlayingAndAlive(player)
+                || SwallowedPlayerComponent.isPlayerSwallowed(player)) {
+            return;
         }
         AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(player);
         if (state.prophetSpectateTicks > 0) {
             stopSpectate(player, state);
-            return true;
+            return;
         }
         if (getCooldown(player) > 0) {
-            return true;
+            return;
+        }
+        MinecraftServer server = player.getServer();
+        if (server == null) {
+            return;
         }
         if (state.prophetMarked && state.prophetTarget != null) {
-            PlayerShopComponent shop = PlayerShopComponent.KEY.get(player);
-            if (shop.getBalance() < COST) {
-                return true;
+            ServerPlayerEntity marked = server.getPlayerManager().getPlayer(state.prophetTarget);
+            if (marked != null && GameFunctions.isPlayerPlayingAndAlive(marked)) {
+                PlayerShopComponent shop = PlayerShopComponent.KEY.get(player);
+                if (shop.getBalance() < COST) {
+                    return;
+                }
+                shop.addToBalance(-COST);
+                state.prophetSpectateTicks = SPECTATE_TICKS;
+                state.sync();
+                return;
             }
-            shop.addToBalance(-COST);
-            state.prophetSpectateTicks = SPECTATE_TICKS;
-            state.sync();
-            return true;
-        }
-        HitResult hit = ProjectileUtil.getCollision(player,
-                entity -> entity instanceof ServerPlayerEntity target && target != player && GameFunctions.isPlayerPlayingAndAlive(target),
-                MARK_RANGE);
-        if (hit instanceof EntityHitResult entityHit && entityHit.getEntity() instanceof ServerPlayerEntity target) {
-            state.prophetMarked = true;
-            state.prophetTarget = target.getUuid();
+            state.prophetMarked = false;
+            state.prophetTarget = null;
             state.sync();
         }
-        return true;
+        if (selectedTarget == null) {
+            return;
+        }
+        ServerPlayerEntity target = server.getPlayerManager().getPlayer(selectedTarget);
+        if (target == null || target == player
+                || !GameFunctions.isPlayerPlayingAndAlive(target)
+                || !player.canSee(target)
+                || player.squaredDistanceTo(target) > 9.0) {
+            return;
+        }
+        state.prophetMarked = true;
+        state.prophetTarget = selectedTarget;
+        state.prophetCorpseTarget = null;
+        state.sync();
     }
 
     public static void tick(MinecraftServer server) {
@@ -98,13 +112,14 @@ public final class AddonProphet {
     public static void onKill(ServerPlayerEntity victim, ServerPlayerEntity killer) {
         GameWorldComponent game = GameWorldComponent.KEY.get(victim.getWorld());
         for (ServerPlayerEntity player : victim.getServer().getPlayerManager().getPlayerList()) {
-            if (!isProphet(player)) {
+            if (!isProphet(player) || !GameFunctions.isPlayerPlayingAndAlive(player)) {
                 continue;
             }
             AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(player);
             if (!state.prophetMarked || !victim.getUuid().equals(state.prophetTarget)) {
                 continue;
             }
+            state.prophetCorpseTarget = victim.getUuid();
             Role killerRole = killer == null ? null : game.getRole(killer);
             String killerKey;
             int killerColor;
