@@ -18,10 +18,14 @@ public class AbilityTargetWidget extends ButtonWidget {
     private final Text targetName;
 
     public AbilityTargetWidget(int x, int y, UUID targetUuid, Text targetName) {
-        super(x, y, 16, 16, targetName, button -> ClientPlayNetworking.send(new AbilityTargetPayload(targetUuid)), DEFAULT_NARRATION_SUPPLIER);
+        super(x, y, 16, 16, safeName(targetName), button -> ClientPlayNetworking.send(new AbilityTargetPayload(targetUuid)), DEFAULT_NARRATION_SUPPLIER);
         this.targetUuid = targetUuid;
-        this.targetName = targetName;
-        this.setTooltip(Tooltip.of(targetName));
+        this.targetName = safeName(targetName);
+        this.setTooltip(Tooltip.of(this.targetName));
+    }
+
+    private static Text safeName(Text name) {
+        return name == null ? Text.literal("?") : name;
     }
 
     @Override

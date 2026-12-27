@@ -21,6 +21,9 @@
     ],
     "cardinal-components": [
       "org.agmas.noellesaddon.AddonComponents"
+    ],
+    "voicechat": [
+      "org.agmas.noellesaddon.AddonVoiceChatPlugin"
     ]
   },
   "mixins": [
@@ -38,6 +41,10 @@
     "java": ">=21",
     "fabric": "*",
     "wathe": "*",
-    "noellesroles": "*"
+    "noellesroles": "*",
+    "sparkwitch": "*"
+  },
+  "suggests": {
+    "voicechat": "*"
   }
 }

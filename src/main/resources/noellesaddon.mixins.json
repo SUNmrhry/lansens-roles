@@ -9,7 +9,8 @@
     "LivingEntityMixin",
     "NoellesRolesPacketMixin",
     "PlayerShopComponentAccessor",
-    "ServerPlayerInteractionManagerMixin"
+    "ServerPlayerInteractionManagerMixin",
+    "WitchSkillUseMixin"
   ],
   "client": [
     "AbilityTargetScreenMixin",
@@ -17,7 +18,8 @@
     "MoodTaskRendererMixin",
     "NoellesRolesHudMixin",
     "RoleNameRendererMixin",
-    "ScreenAccessor"
+    "ScreenAccessor",
+    "SparkWitchHudMixin"
   ],
   "injectors": {
     "defaultRequire": 1

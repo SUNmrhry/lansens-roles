@@ -34,6 +34,7 @@ public final class AddonNetworking {
         PayloadTypeRegistry.playS2C().register(AttendantInspectS2CPayload.ID, AttendantInspectS2CPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(WorldSettingsS2CPayload.ID, WorldSettingsS2CPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(AbilitySuccessS2CPayload.ID, AbilitySuccessS2CPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(ProphetDeathS2CPayload.ID, ProphetDeathS2CPayload.CODEC);
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> sendSettings(handler.player));
     }

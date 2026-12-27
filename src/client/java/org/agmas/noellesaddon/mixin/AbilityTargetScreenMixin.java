@@ -7,6 +7,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.text.Text;
 import org.agmas.noellesaddon.NoellesRolesCompat;
 import org.agmas.noellesaddon.client.AbilityTargetWidget;
 import org.agmas.noellesaddon.client.AddonClientSettings;
@@ -60,7 +61,7 @@ public abstract class AbilityTargetScreenMixin {
             }
             int x = calculateGridX(screen.width, total, i);
             int y = calculateGridY(screen.height, total, i);
-            accessor.noellesaddon$addDrawableChild(new AbilityTargetWidget(x, y, uuid, entry.getDisplayName()));
+            accessor.noellesaddon$addDrawableChild(new AbilityTargetWidget(x, y, uuid, Text.literal(entry.getProfile().getName())));
         }
     }
 

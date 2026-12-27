@@ -7,6 +7,7 @@ import org.jetbrains.annotations.NotNull;
 import org.ladysnake.cca.api.v3.component.ComponentKey;
 import org.ladysnake.cca.api.v3.component.ComponentRegistry;
 import org.ladysnake.cca.api.v3.component.sync.AutoSyncedComponent;
+import java.util.UUID;
 
 public class AddonAbilityStateComponent implements AutoSyncedComponent {
     public static final ComponentKey<AddonAbilityStateComponent> KEY = ComponentRegistry.getOrCreate(
@@ -24,6 +25,9 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
     public int purifyTicks;
     public int holyTicks;
     public boolean holyAbsorbed;
+    public boolean prophetMarked;
+    public UUID prophetTarget;
+    public int prophetSpectateTicks;
 
     public AddonAbilityStateComponent(PlayerEntity player) {
         this.player = player;
@@ -46,6 +50,9 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         this.purifyTicks = 0;
         this.holyTicks = 0;
         this.holyAbsorbed = false;
+        this.prophetMarked = false;
+        this.prophetTarget = null;
+        this.prophetSpectateTicks = 0;
         this.sync();
     }
 
@@ -64,6 +71,9 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         tag.putInt("purifyTicks", this.purifyTicks);
         tag.putInt("holyTicks", this.holyTicks);
         tag.putBoolean("holyAbsorbed", this.holyAbsorbed);
+        tag.putBoolean("prophetMarked", this.prophetMarked);
+        tag.putString("prophetTarget", this.prophetTarget == null ? "" : this.prophetTarget.toString());
+        tag.putInt("prophetSpectateTicks", this.prophetSpectateTicks);
     }
 
     @Override
@@ -77,5 +87,9 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         this.purifyTicks = tag.getInt("purifyTicks");
         this.holyTicks = tag.getInt("holyTicks");
         this.holyAbsorbed = tag.getBoolean("holyAbsorbed");
+        this.prophetMarked = tag.getBoolean("prophetMarked");
+        String prophetTargetString = tag.getString("prophetTarget");
+        this.prophetTarget = prophetTargetString.isEmpty() ? null : UUID.fromString(prophetTargetString);
+        this.prophetSpectateTicks = tag.getInt("prophetSpectateTicks");
     }
 }

@@ -13,8 +13,10 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.text.Text;
@@ -26,6 +28,7 @@ import org.agmas.noellesaddon.AbilityTogglePayload;
 import org.agmas.noellesaddon.AddonAbilityStateComponent;
 import org.agmas.noellesaddon.AddonAttendant;
 import org.agmas.noellesaddon.AddonPreacher;
+import org.agmas.noellesaddon.AddonProphet;
 import org.agmas.noellesaddon.AddonRoles;
 import org.agmas.noellesaddon.AttendantInspectPayload;
 import org.agmas.noellesaddon.AttendantInspectS2CPayload;
@@ -35,15 +38,20 @@ import org.agmas.noellesaddon.MilitaryRevolverShootHook;
 import org.agmas.noellesaddon.NoellesAddon;
 import org.agmas.noellesaddon.NoellesRolesCompat;
 import org.agmas.noellesaddon.PathogenSelfInfectPayload;
+import org.agmas.noellesaddon.ProphetDeathS2CPayload;
 import org.agmas.noellesaddon.PurifyPayload;
 import org.agmas.noellesaddon.WorldSettingsS2CPayload;
 import org.lwjgl.glfw.GLFW;
+import java.util.UUID;
 
 public class NoellesAddonClient implements ClientModInitializer {
     private static KeyBinding abilityKey;
     private static Text successMessage;
     private static int successTicks;
     private static boolean successPartyAnimal;
+    private static Text prophetDeathMessage;
+    private static int prophetDeathTicks;
+    private static boolean prophetCameraActive;
 
     @Override
     public void onInitializeClient() {
@@ -75,9 +83,36 @@ public class NoellesAddonClient implements ClientModInitializer {
                     successTicks = 60;
                 }));
 
+        ClientPlayNetworking.registerGlobalReceiver(ProphetDeathS2CPayload.ID, (payload, context) ->
+                context.client().execute(() -> {
+                    prophetDeathMessage = Text.translatable("hud.noellesaddon.prophet.death_prefix", payload.victimName())
+                            .append(Text.translatable(payload.killerRoleKey()).withColor(payload.killerColor()));
+                    prophetDeathTicks = 100;
+                }));
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (successTicks > 0) {
                 successTicks--;
+            }
+            if (prophetDeathTicks > 0) {
+                prophetDeathTicks--;
+            }
+            if (client.player != null && client.world != null) {
+                AddonAbilityStateComponent prophetState = AddonAbilityStateComponent.KEY.get(client.player);
+                boolean spectating = AddonProphet.isProphet(client.player) && prophetState.prophetSpectateTicks > 0 && prophetState.prophetTarget != null;
+                if (spectating) {
+                    Entity target = client.world.getPlayerByUuid(prophetState.prophetTarget);
+                    if (target != null && target != client.player) {
+                        client.setCameraEntity(target);
+                        prophetCameraActive = true;
+                    } else if (prophetCameraActive) {
+                        client.setCameraEntity(client.player);
+                        prophetCameraActive = false;
+                    }
+                } else if (prophetCameraActive) {
+                    client.setCameraEntity(client.player);
+                    prophetCameraActive = false;
+                }
             }
             while (abilityKey.wasPressed()) {
                 if (client.player == null || client.world == null) {
@@ -152,6 +187,13 @@ public class NoellesAddonClient implements ClientModInitializer {
             }
             GameWorldComponent game = GameWorldComponent.KEY.get(client.world);
             AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(player);
+            if (AddonProphet.isProphet(player) && state.prophetSpectateTicks > 0) {
+                int width = context.getScaledWindowWidth();
+                int height = context.getScaledWindowHeight();
+                context.fill(0, 0, width, height, 0x66101822);
+                context.fillGradient(0, 0, width, height / 3, 0xAA0A0F16, 0x00101822);
+                context.fillGradient(0, height - height / 3, width, height, 0x00101822, 0xAA0A0F16);
+            }
             if (state.holyTicks > 0) {
                 Text holy = Text.translatable("hud.noellesaddon.holy", (state.holyTicks + 19) / 20);
                 context.drawTextWithShadow(client.textRenderer, holy,
@@ -221,6 +263,27 @@ public class NoellesAddonClient implements ClientModInitializer {
                         ? Text.translatable("hud.noellesaddon.silencer.cooldown", (cooldown + 19) / 20)
                         : Text.translatable("hud.noellesaddon.silencer.hint");
                 context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, 0xA79BD8);
+            } else if (AddonProphet.isProphet(player)) {
+                int prophetColor = game.getRole(player) != null ? game.getRole(player).color() : 0xD4A237;
+                Text line;
+                if (state.prophetSpectateTicks > 0) {
+                    line = Text.translatable("hud.noellesaddon.prophet.spectating",
+                            targetName(client, state.prophetTarget), (state.prophetSpectateTicks + 19) / 20);
+                    context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, prophetColor);
+                } else if (AddonProphet.getCooldown(player) > 0) {
+                    line = Text.translatable("hud.noellesaddon.prophet.cooldown", (AddonProphet.getCooldown(player) + 19) / 20);
+                    context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, prophetColor);
+                } else if (state.prophetMarked && state.prophetTarget != null) {
+                    line = Text.translatable("hud.noellesaddon.prophet.marked", targetName(client, state.prophetTarget));
+                    context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, prophetColor);
+                    Text line2 = PlayerShopComponent.KEY.get(player).getBalance() < AddonProphet.COST
+                            ? Text.translatable("hud.noellesaddon.prophet.no_money")
+                            : Text.translatable("hud.noellesaddon.prophet.spectate_hint", abilityKey.getBoundKeyLocalizedText());
+                    context.drawTextWithShadow(client.textRenderer, line2, right - client.textRenderer.getWidth(line2), lineY + 10, prophetColor);
+                } else {
+                    line = Text.translatable("hud.noellesaddon.prophet.hint", abilityKey.getBoundKeyLocalizedText());
+                    context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, prophetColor);
+                }
             } else if (game.isRole(player, AddonRoles.PREACHER)) {
                 Text line;
                 if (state.purifyTicks > 0) {
@@ -245,7 +308,28 @@ public class NoellesAddonClient implements ClientModInitializer {
                             (context.getScaledWindowWidth() - client.textRenderer.getWidth(line)) / 2, y - 12, AddonRoles.PREACHER_COLOR);
                 }
             }
+            if (prophetDeathTicks > 0 && prophetDeathMessage != null) {
+                int x = (context.getScaledWindowWidth() - client.textRenderer.getWidth(prophetDeathMessage)) / 2;
+                int y = context.getScaledWindowHeight() * 3 / 5;
+                context.drawTextWithShadow(client.textRenderer, prophetDeathMessage, x, y, 0xFFFFFFFF);
+            }
         });
+    }
+
+    private static String targetName(MinecraftClient client, UUID uuid) {
+        if (client.world != null) {
+            PlayerEntity target = client.world.getPlayerByUuid(uuid);
+            if (target != null) {
+                return target.getName().getString();
+            }
+        }
+        if (client.getNetworkHandler() != null) {
+            PlayerListEntry entry = client.getNetworkHandler().getPlayerListEntry(uuid);
+            if (entry != null) {
+                return entry.getProfile().getName();
+            }
+        }
+        return "?";
     }
 
     private static int findPurifyTarget(PlayerEntity player) {

@@ -100,6 +100,7 @@ public final class AddonAbilities {
         });
 
         KillPlayer.AFTER.register((victim, killer, deathReason) -> {
+            AddonProphet.onKill(victim, killer);
             GameWorldComponent game = GameWorldComponent.KEY.get(victim.getWorld());
             if (killer != null && killer != victim && game.isRole(killer, AddonRoles.LIEUTENANT)) {
                 PlayerShopComponent.KEY.get(killer).addToBalance(50);
@@ -141,6 +142,7 @@ public final class AddonAbilities {
                 }
             }
             AddonPreacher.tick(server);
+            AddonProphet.tick(server);
         });
 
         GameEvents.ON_FINISH_FINALIZE.register((world, game) -> {
