@@ -4,16 +4,15 @@ import dev.doctor4t.wathe.cca.GameWorldComponent;
 import dev.doctor4t.wathe.client.gui.screen.ingame.LimitedInventoryScreen;
 import dev.doctor4t.wathe.game.GameFunctions;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.gui.Drawable;
 import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.Selectable;
+import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.entity.player.PlayerEntity;
 import org.agmas.noellesaddon.NoellesRolesCompat;
 import org.agmas.noellesaddon.client.AbilityTargetWidget;
 import org.agmas.noellesaddon.client.AddonClientSettings;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.gen.Invoker;
@@ -24,11 +23,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-@Mixin(LimitedInventoryScreen.class)
+@Mixin(Screen.class)
 public abstract class AbilityTargetScreenMixin {
-    @Shadow
-    @Final
-    public ClientPlayerEntity player;
     @Shadow
     protected int width;
     @Shadow
@@ -37,10 +33,13 @@ public abstract class AbilityTargetScreenMixin {
     @Invoker("addDrawableChild")
     protected abstract <T extends Element & Drawable & Selectable> T noellesaddon$addDrawableChild(T element);
 
-    @Inject(method = "init()V", at = @At("HEAD"))
+    @Inject(method = "init()V", at = @At("TAIL"))
     private void noellesaddon$addAbilityTargets(CallbackInfo ci) {
-        boolean silencer = NoellesRolesCompat.isSilencer(this.player) && AddonClientSettings.silencer;
-        boolean partyAnimal = NoellesRolesCompat.isPartyAnimal(this.player) && AddonClientSettings.partyAnimal;
+        if (!((Object) this instanceof LimitedInventoryScreen screen)) {
+            return;
+        }
+        boolean silencer = NoellesRolesCompat.isSilencer(screen.player) && AddonClientSettings.silencer;
+        boolean partyAnimal = NoellesRolesCompat.isPartyAnimal(screen.player) && AddonClientSettings.partyAnimal;
         if (!silencer && !partyAnimal) {
             return;
         }
@@ -51,7 +50,7 @@ public abstract class AbilityTargetScreenMixin {
         GameWorldComponent game = GameWorldComponent.KEY.get(client.world);
         List<UUID> targets = new ArrayList<>();
         for (UUID uuid : game.getAllPlayers()) {
-            if (uuid.equals(this.player.getUuid())) {
+            if (uuid.equals(screen.player.getUuid())) {
                 continue;
             }
             PlayerEntity target = client.world.getPlayerByUuid(uuid);
