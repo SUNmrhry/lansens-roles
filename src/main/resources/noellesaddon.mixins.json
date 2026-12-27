@@ -3,13 +3,16 @@
   "package": "org.agmas.noellesaddon.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "AgentKnockbackMixin",
     "AthleteJumpMixin",
     "GameSettingsCommandMixin",
     "ItemCooldownEntryAccessor",
     "ItemCooldownManagerAccessor",
+    "ItemCooldownManagerMixin",
     "LivingEntityMixin",
     "NoellesRolesPacketMixin",
     "PlayerShopComponentAccessor",
+    "ServerItemCooldownManagerAccessor",
     "ServerPlayerInteractionManagerMixin",
     "WitchSkillUseMixin"
   ],

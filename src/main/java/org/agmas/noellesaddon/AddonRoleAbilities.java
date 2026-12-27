@@ -30,7 +30,7 @@ import java.util.UUID;
 
 public final class AddonRoleAbilities {
     public static final int SILENCER_COOLDOWN = 30 * 20;
-    public static final int PARTY_ANIMAL_COOLDOWN = 20 * 20;
+    public static final int PARTY_ANIMAL_COOLDOWN = 40 * 20;
     private static final int BUZZ_TICKS = GameConstants.getInTicks(7, 30);
     private static final int FRENZY_REDUCTION_TICKS = 40 * 20;
 

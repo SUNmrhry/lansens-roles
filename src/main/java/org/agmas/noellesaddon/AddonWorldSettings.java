@@ -18,6 +18,7 @@ public class AddonWorldSettings implements Component {
     public boolean attendant = true;
     public boolean partyAnimal = true;
     public boolean silencer = true;
+    public int startPlayerCount;
 
     public AddonWorldSettings() {
     }
@@ -29,6 +30,7 @@ public class AddonWorldSettings implements Component {
         tag.putBoolean("attendant", this.attendant);
         tag.putBoolean("party_animal", this.partyAnimal);
         tag.putBoolean("silencer", this.silencer);
+        tag.putInt("start_player_count", this.startPlayerCount);
     }
 
     @Override
@@ -38,5 +40,6 @@ public class AddonWorldSettings implements Component {
         this.attendant = !tag.contains("attendant") || tag.getBoolean("attendant");
         this.partyAnimal = !tag.contains("party_animal") || tag.getBoolean("party_animal");
         this.silencer = !tag.contains("silencer") || tag.getBoolean("silencer");
+        this.startPlayerCount = tag.getInt("start_player_count");
     }
 }

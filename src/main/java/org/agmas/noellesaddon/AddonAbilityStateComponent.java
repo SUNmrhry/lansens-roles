@@ -29,7 +29,9 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
     public UUID prophetTarget;
     public int prophetSpectateTicks;
     public UUID prophetCorpseTarget;
+    public int prophetCorpseTicks;
     public int athleteCooldown;
+    public int agentCooldownReduction;
 
     public AddonAbilityStateComponent(PlayerEntity player) {
         this.player = player;
@@ -56,7 +58,9 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         this.prophetTarget = null;
         this.prophetSpectateTicks = 0;
         this.prophetCorpseTarget = null;
+        this.prophetCorpseTicks = 0;
         this.athleteCooldown = 0;
+        this.agentCooldownReduction = 0;
         this.sync();
     }
 
@@ -79,7 +83,9 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         tag.putString("prophetTarget", this.prophetTarget == null ? "" : this.prophetTarget.toString());
         tag.putInt("prophetSpectateTicks", this.prophetSpectateTicks);
         tag.putString("prophetCorpseTarget", this.prophetCorpseTarget == null ? "" : this.prophetCorpseTarget.toString());
+        tag.putInt("prophetCorpseTicks", this.prophetCorpseTicks);
         tag.putInt("athleteCooldown", this.athleteCooldown);
+        tag.putInt("agentCooldownReduction", this.agentCooldownReduction);
     }
 
     @Override
@@ -99,6 +105,8 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         this.prophetSpectateTicks = tag.getInt("prophetSpectateTicks");
         String corpseString = tag.getString("prophetCorpseTarget");
         this.prophetCorpseTarget = corpseString.isEmpty() ? null : UUID.fromString(corpseString);
+        this.prophetCorpseTicks = tag.getInt("prophetCorpseTicks");
         this.athleteCooldown = tag.getInt("athleteCooldown");
+        this.agentCooldownReduction = tag.getInt("agentCooldownReduction");
     }
 }

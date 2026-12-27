@@ -19,6 +19,7 @@ public final class AddonProphet {
     public static final Identifier ROLE_ID = Identifier.of("sparkwitch", "prophet");
     public static final int COOLDOWN = 90 * 20;
     public static final int SPECTATE_TICKS = 15 * 20;
+    public static final int CORPSE_HIGHLIGHT_TICKS = 60 * 20;
     public static final int COST = 100;
 
     private AddonProphet() {
@@ -85,12 +86,21 @@ public final class AddonProphet {
         state.prophetMarked = true;
         state.prophetTarget = selectedTarget;
         state.prophetCorpseTarget = null;
+        state.prophetCorpseTicks = 0;
         state.sync();
     }
 
     public static void tick(MinecraftServer server) {
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
             AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(player);
+            if (state.prophetCorpseTicks > 0) {
+                state.prophetCorpseTicks--;
+                if (state.prophetCorpseTicks <= 0) {
+                    state.prophetCorpseTicks = 0;
+                    state.prophetCorpseTarget = null;
+                    state.sync();
+                }
+            }
             if (state.prophetSpectateTicks <= 0) {
                 continue;
             }
@@ -120,6 +130,7 @@ public final class AddonProphet {
                 continue;
             }
             state.prophetCorpseTarget = victim.getUuid();
+            state.prophetCorpseTicks = CORPSE_HIGHLIGHT_TICKS;
             Role killerRole = killer == null ? null : game.getRole(killer);
             String killerKey;
             int killerColor;

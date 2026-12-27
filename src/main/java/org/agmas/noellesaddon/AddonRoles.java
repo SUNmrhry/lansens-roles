@@ -51,6 +51,18 @@ public final class AddonRoles {
             false
     ));
 
+    public static final int AGENT_COLOR = 0xC0392B;
+
+    public static final Role AGENT = WatheRoles.registerRole(new Role(
+            NoellesAddon.id("agent"),
+            AGENT_COLOR,
+            false,
+            true,
+            Role.MoodType.FAKE,
+            -1,
+            true
+    ));
+
     public static void register() {
         SOLDIER.setAppearanceCondition(context -> false);
     }

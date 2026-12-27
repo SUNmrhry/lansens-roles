@@ -170,7 +170,7 @@ public class NoellesAddonClient implements ClientModInitializer {
             if (role != null && role.identifier().equals(AddonProphet.ROLE_ID)
                     && target instanceof PlayerBodyEntity body) {
                 AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(client.player);
-                if (state.prophetCorpseTarget != null && state.prophetCorpseTarget.equals(body.getPlayerUuid())) {
+                if (state.prophetCorpseTicks > 0 && state.prophetCorpseTarget != null && state.prophetCorpseTarget.equals(body.getPlayerUuid())) {
                     return GetInstinctHighlight.HighlightResult.always(role.color(), GetInstinctHighlight.HighlightResult.PRIORITY_HIGH);
                 }
             }

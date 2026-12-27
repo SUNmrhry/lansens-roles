@@ -5,6 +5,7 @@ import dev.doctor4t.wathe.api.WatheRoles;
 import dev.doctor4t.wathe.api.event.GameEvents;
 import dev.doctor4t.wathe.api.event.KillPlayer;
 import dev.doctor4t.wathe.api.event.RoleAssigned;
+import dev.doctor4t.wathe.api.event.ShopPurchase;
 import dev.doctor4t.wathe.api.event.TaskComplete;
 import dev.doctor4t.wathe.cca.GameWorldComponent;
 import dev.doctor4t.wathe.cca.PlayerShopComponent;
@@ -50,6 +51,7 @@ public final class AddonAbilities {
         GameEvents.ON_FINISH_INITIALIZE.register((world, game) -> {
             if (world instanceof ServerWorld serverWorld) {
                 AddonWorldSettings settings = AddonWorldSettings.KEY.get(serverWorld);
+                settings.startPlayerCount = game.getAllPlayers().size();
                 for (ServerPlayerEntity player : serverWorld.getPlayers()) {
                     if (game.isRole(player, AddonRoles.PREACHER)) {
                         AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(player);
@@ -105,6 +107,9 @@ public final class AddonAbilities {
         KillPlayer.AFTER.register((victim, killer, deathReason) -> {
             AddonProphet.onKill(victim, killer);
             GameWorldComponent game = GameWorldComponent.KEY.get(victim.getWorld());
+            if (killer != null && killer != victim) {
+                AddonAgent.onKnifeKill(victim, killer, deathReason);
+            }
             if (killer != null && killer != victim && game.isRole(killer, AddonRoles.LIEUTENANT)) {
                 PlayerShopComponent.KEY.get(killer).addToBalance(50);
             }
@@ -118,6 +123,8 @@ public final class AddonAbilities {
                 promote(game, player);
             }
         });
+
+        ShopPurchase.AFTER.register((player, entry, index, pricePaid) -> AddonAgent.onShopPurchase(player, entry));
 
         TaskComplete.EVENT.register((player, taskType) -> {
             GameWorldComponent game = GameWorldComponent.KEY.get(player.getWorld());
