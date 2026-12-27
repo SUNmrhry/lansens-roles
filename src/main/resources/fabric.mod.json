@@ -7,9 +7,9 @@
   "authors": [
     "Renatus_un(SUNmrhry)"
   ],
-  "contributors": {
-    "DeepSeek Harness": "Contributor"
-  },
+  "contributors": [
+    "DeepSeek Harness"
+  ],
   "license": "LGPL-3.0-or-later",
   "environment": "*",
   "entrypoints": {
