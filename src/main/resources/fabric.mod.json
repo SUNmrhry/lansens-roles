@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "noellesaddon",
   "version": "${version}",
-  "name": "Lansen‘s Roles",
-  "description": "Adds the Lieutenant and Soldier neutral roles to Noelle's Roles - Wathe.",
+  "name": "Lansen’s Roles",
+  "description": "Adds the Lieutenant, Soldier and Jester support to Noelle's Roles - Wathe.",
   "authors": [
     "Renatus_un苏又年&DSH"
   ],

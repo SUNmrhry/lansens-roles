@@ -1,5 +1,6 @@
 package org.agmas.noellesaddon;
 
+import dev.doctor4t.wathe.api.WatheRoles;
 import dev.doctor4t.wathe.api.event.GameEvents;
 import dev.doctor4t.wathe.api.event.KillPlayer;
 import dev.doctor4t.wathe.api.event.RoleAssigned;
@@ -12,6 +13,7 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Identifier;
 
 public final class AddonAbilities {
     public static void register() {
@@ -20,6 +22,9 @@ public final class AddonAbilities {
                 AddonAbilityStateComponent.KEY.get(player).set(true, false, false);
                 player.giveItemStack(new ItemStack(AddonItems.MILITARY_REVOLVER));
                 player.getItemCooldownManager().set(AddonItems.MILITARY_REVOLVER, AddonItems.MILITARY_REVOLVER_INITIAL_COOLDOWN);
+            } else if (role == WatheRoles.getRole(Identifier.of("noellesroles", "jester"))) {
+                player.giveItemStack(new ItemStack(AddonItems.FAKE_KNIFE));
+                player.giveItemStack(new ItemStack(AddonItems.FAKE_REVOLVER));
             }
         });
 

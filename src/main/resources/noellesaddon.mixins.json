@@ -4,6 +4,7 @@
   "package": "org.agmas.noellesaddon.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "JesterMoodMixin",
     "ServerPlayerInteractionManagerMixin"
   ],
   "client": [

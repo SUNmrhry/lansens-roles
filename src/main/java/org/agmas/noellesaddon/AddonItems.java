@@ -21,7 +21,20 @@ public final class AddonItems {
             new MilitaryLockpickItem(new Item.Settings().maxCount(1).component(AddonComponents.LOCKPICK_USES, 3))
     );
 
+    public static final Item FAKE_KNIFE = Registry.register(
+            Registries.ITEM,
+            NoellesAddon.id("fake_knife"),
+            new FakeKnifeItem(new Item.Settings().maxCount(1))
+    );
+
+    public static final Item FAKE_REVOLVER = Registry.register(
+            Registries.ITEM,
+            NoellesAddon.id("fake_revolver"),
+            new FakeRevolverItem(new Item.Settings().maxCount(1))
+    );
+
     public static void register() {
         GameConstants.ITEM_COOLDOWNS.put(MILITARY_REVOLVER, MILITARY_REVOLVER_COOLDOWN);
+        GameConstants.ITEM_COOLDOWNS.put(FAKE_REVOLVER, MILITARY_REVOLVER_COOLDOWN);
     }
 }

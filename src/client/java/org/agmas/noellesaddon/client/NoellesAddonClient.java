@@ -20,6 +20,8 @@ import net.minecraft.util.hit.HitResult;
 import org.agmas.noellesaddon.AbilityTogglePayload;
 import org.agmas.noellesaddon.AddonAbilityStateComponent;
 import org.agmas.noellesaddon.AddonRoles;
+import org.agmas.noellesaddon.FakeGunShootPayload;
+import org.agmas.noellesaddon.FakeRevolverShootHook;
 import org.agmas.noellesaddon.MilitaryRevolverShootHook;
 import org.agmas.noellesaddon.NoellesAddon;
 import org.lwjgl.glfw.GLFW;
@@ -48,6 +50,12 @@ public class NoellesAddonClient implements ClientModInitializer {
             HitResult hit = RevolverItem.getGunTarget(user);
             int targetId = RevolverItem.resolveTargetFromHitResult(user.getWorld(), hit);
             ClientPlayNetworking.send(new GunShootPayload(targetId));
+            user.setPitch(user.getPitch() - 4.0F);
+            RevolverItem.spawnHandParticle();
+        };
+
+        FakeRevolverShootHook.shoot = user -> {
+            ClientPlayNetworking.send(new FakeGunShootPayload());
             user.setPitch(user.getPitch() - 4.0F);
             RevolverItem.spawnHandParticle();
         };
