@@ -3,7 +3,7 @@
     {
       "id": "noellesaddon:preacher",
       "tab": "ROLE",
-      "sourceModId": "noellesaddon",
+      "sourceModId": "Lansen’s Roles",
       "nameKey": "announcement.role.preacher",
       "summaryKey": "guidebook.sparkassist.content.role.overview",
       "pages": [
@@ -33,11 +33,19 @@
             },
             {
               "type": "bullet",
-              "text": "对准 4 格内的一名存活玩家（任意阵营）按下技能键（默认 G），屏幕正下方、物品栏上方会出现 5 秒读条。"
+              "text": "技能开局冷却 60 秒；每次成功净化后再次冷却 90 秒。"
             },
             {
               "type": "bullet",
-              "text": "读条期间你或目标移动，则什么也不触发并取消读条，进入 15 秒冷却；读条成功则播放饮用音效（附近可听见），并使目标获得 20 秒【神圣】效果。"
+              "text": "对准 4 格内的一名存活玩家（任意阵营）并持有至少 150 金币时按下技能键（默认 G），屏幕正下方、物品栏上方会出现 5 秒读条。"
+            },
+            {
+              "type": "bullet",
+              "text": "读条期间你或目标移动，则什么也不触发并取消读条，进入 15 秒冷却；读条成功会消耗 150 金币，播放饮用音效（附近可听见），并使目标获得 20 秒【神圣】效果。"
+            },
+            {
+              "type": "bullet",
+              "text": "金币不足 150 时右下角会提示「金币不足无法发动技能」。"
             },
             {
               "type": "bullet",

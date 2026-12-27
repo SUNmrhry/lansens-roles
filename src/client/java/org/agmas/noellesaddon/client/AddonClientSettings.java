@@ -4,4 +4,6 @@ public final class AddonClientSettings {
     public static boolean jester = true;
     public static boolean pathogen = true;
     public static boolean attendant = true;
+    public static boolean partyAnimal = true;
+    public static boolean silencer = true;
 }

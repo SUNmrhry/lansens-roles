@@ -21,6 +21,13 @@
   "hud.noellesaddon.purify.hint": "按下[%s]净化（对准4格内一名玩家）",
   "hud.noellesaddon.purify.cooldown": "净化CD还有%s秒",
   "hud.noellesaddon.purify.channeling": "净化中…",
+  "hud.noellesaddon.purify.no_money": "金币不足无法发动技能",
+  "hud.noellesaddon.party_animal.hint": "打开背包点击头像框释放变声",
+  "hud.noellesaddon.party_animal.cooldown": "变声CD还有%s秒",
+  "hud.noellesaddon.party_animal.success": "成功对%s变声！",
+  "hud.noellesaddon.silencer.hint": "打开背包点击头像框释放静语",
+  "hud.noellesaddon.silencer.cooldown": "静语CD还有%s秒",
+  "hud.noellesaddon.silencer.success": "成功对%s静语！",
   "hud.noellesaddon.holy": "神圣:%s秒",
   "task.noellesaddon.soldier": "你想要",
   "announcement.role.lieutenant": "少尉",
@@ -43,5 +50,5 @@
   "commands.noellesaddon.lr.set": "已将本模组扩展「%s」设置为%s",
   "commands.noellesaddon.lr.enabled": "开启",
   "commands.noellesaddon.lr.disabled": "关闭",
-  "commands.noellesaddon.lr.invalid": "未知的职业：%s（可用：jester、pathogen、attendant、all）"
+  "commands.noellesaddon.lr.invalid": "未知的职业：%s（可用：jester、pathogen、attendant、party_animal、silencer、all）"
 }

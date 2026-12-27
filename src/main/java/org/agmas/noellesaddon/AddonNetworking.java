@@ -23,26 +23,30 @@ public final class AddonNetworking {
         ServerPlayNetworking.registerGlobalReceiver(AttendantInspectPayload.ID, (payload, context) -> AddonAttendant.inspect(context.player(), payload.targetId()));
 
         PayloadTypeRegistry.playC2S().register(PathogenSelfInfectPayload.ID, PathogenSelfInfectPayload.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(PathogenSelfInfectPayload.ID, (payload, context) -> NoellesRolesCompat.selfInfect(context.player()));
+        ServerPlayNetworking.registerGlobalReceiver(PathogenSelfInfectPayload.ID, (payload, context) -> NoellesRolesCompat.useAbility(context.player()));
 
         PayloadTypeRegistry.playC2S().register(PurifyPayload.ID, PurifyPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(PurifyPayload.ID, (payload, context) -> AddonPreacher.start(context.player(), payload.targetId()));
 
+        PayloadTypeRegistry.playC2S().register(AbilityTargetPayload.ID, AbilityTargetPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(AbilityTargetPayload.ID, (payload, context) -> AddonRoleAbilities.onTarget(context.player(), payload.targetId()));
+
         PayloadTypeRegistry.playS2C().register(AttendantInspectS2CPayload.ID, AttendantInspectS2CPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(WorldSettingsS2CPayload.ID, WorldSettingsS2CPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(AbilitySuccessS2CPayload.ID, AbilitySuccessS2CPayload.CODEC);
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> sendSettings(handler.player));
     }
 
     public static void sendSettings(ServerPlayerEntity player) {
         AddonWorldSettings settings = AddonWorldSettings.KEY.get(player.getWorld());
-        ServerPlayNetworking.send(player, new WorldSettingsS2CPayload(settings.jester, settings.pathogen, settings.attendant));
+        ServerPlayNetworking.send(player, new WorldSettingsS2CPayload(settings.jester, settings.pathogen, settings.attendant, settings.partyAnimal, settings.silencer));
     }
 
     public static void broadcastSettings(World world) {
         if (world instanceof ServerWorld serverWorld) {
             AddonWorldSettings settings = AddonWorldSettings.KEY.get(serverWorld);
-            WorldSettingsS2CPayload payload = new WorldSettingsS2CPayload(settings.jester, settings.pathogen, settings.attendant);
+            WorldSettingsS2CPayload payload = new WorldSettingsS2CPayload(settings.jester, settings.pathogen, settings.attendant, settings.partyAnimal, settings.silencer);
             for (ServerPlayerEntity player : serverWorld.getPlayers()) {
                 ServerPlayNetworking.send(player, payload);
             }

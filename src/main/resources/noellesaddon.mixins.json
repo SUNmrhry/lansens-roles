@@ -4,12 +4,18 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "GameSettingsCommandMixin",
+    "ItemCooldownEntryAccessor",
+    "ItemCooldownManagerAccessor",
     "LivingEntityMixin",
+    "NoellesRolesPacketMixin",
+    "PlayerShopComponentAccessor",
     "ServerPlayerInteractionManagerMixin"
   ],
   "client": [
+    "AbilityTargetScreenMixin",
     "MoodRendererMixin",
     "MoodTaskRendererMixin",
+    "NoellesRolesHudMixin",
     "RoleNameRendererMixin"
   ],
   "injectors": {

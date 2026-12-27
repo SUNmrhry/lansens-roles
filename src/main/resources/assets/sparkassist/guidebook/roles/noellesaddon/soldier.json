@@ -3,7 +3,7 @@
     {
       "id": "noellesaddon:soldier",
       "tab": "ROLE",
-      "sourceModId": "noellesaddon",
+      "sourceModId": "Lansen’s Roles",
       "nameKey": "announcement.role.soldier",
       "summaryKey": "guidebook.sparkassist.content.role.overview",
       "pages": [

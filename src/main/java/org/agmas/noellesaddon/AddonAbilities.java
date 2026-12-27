@@ -1,6 +1,7 @@
 package org.agmas.noellesaddon;
 
 import dev.doctor4t.wathe.api.Role;
+import dev.doctor4t.wathe.api.WatheRoles;
 import dev.doctor4t.wathe.api.event.GameEvents;
 import dev.doctor4t.wathe.api.event.KillPlayer;
 import dev.doctor4t.wathe.api.event.RoleAssigned;
@@ -8,7 +9,10 @@ import dev.doctor4t.wathe.api.event.TaskComplete;
 import dev.doctor4t.wathe.cca.GameWorldComponent;
 import dev.doctor4t.wathe.cca.PlayerShopComponent;
 import dev.doctor4t.wathe.game.GameFunctions;
+import dev.doctor4t.wathe.index.WatheItems;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import org.agmas.noellesroles.AbilityPlayerComponent;
+import org.agmas.noellesroles.Noellesroles;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
@@ -36,6 +40,29 @@ public final class AddonAbilities {
                 if (AddonWorldSettings.KEY.get(player.getWorld()).attendant) {
                     state.attendantCooldown = AddonAttendant.INITIAL_COOLDOWN;
                     state.sync();
+                }
+            }
+        });
+
+        GameEvents.ON_FINISH_INITIALIZE.register((world, game) -> {
+            if (world instanceof ServerWorld serverWorld) {
+                AddonWorldSettings settings = AddonWorldSettings.KEY.get(serverWorld);
+                for (ServerPlayerEntity player : serverWorld.getPlayers()) {
+                    if (game.isRole(player, AddonRoles.PREACHER)) {
+                        AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(player);
+                        state.purifyCooldown = AddonPreacher.INITIAL_COOLDOWN;
+                        state.sync();
+                    } else if (game.isRole(player, WatheRoles.VIGILANTE)) {
+                        player.getItemCooldownManager().set(WatheItems.REVOLVER, 5 * 20);
+                    } else if (game.isRole(player, Noellesroles.SILENCER)) {
+                        if (settings.silencer) {
+                            AbilityPlayerComponent.KEY.get(player).setCooldown(AddonRoleAbilities.SILENCER_COOLDOWN);
+                        }
+                    } else if (game.isRole(player, Noellesroles.PARTY_ANIMAL)) {
+                        if (settings.partyAnimal) {
+                            AbilityPlayerComponent.KEY.get(player).setCooldown(AddonRoleAbilities.PARTY_ANIMAL_COOLDOWN);
+                        }
+                    }
                 }
             }
         });

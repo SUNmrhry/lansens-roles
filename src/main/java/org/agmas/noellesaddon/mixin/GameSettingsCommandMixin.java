@@ -33,6 +33,8 @@ public class GameSettingsCommandMixin {
                             builder.suggest("jester");
                             builder.suggest("pathogen");
                             builder.suggest("attendant");
+                            builder.suggest("party_animal");
+                            builder.suggest("silencer");
                             builder.suggest("all");
                             return builder.buildFuture();
                         })
@@ -49,10 +51,14 @@ public class GameSettingsCommandMixin {
             case "jester" -> settings.jester = enabled;
             case "pathogen" -> settings.pathogen = enabled;
             case "attendant" -> settings.attendant = enabled;
+            case "party_animal" -> settings.partyAnimal = enabled;
+            case "silencer" -> settings.silencer = enabled;
             case "all" -> {
                 settings.jester = enabled;
                 settings.pathogen = enabled;
                 settings.attendant = enabled;
+                settings.partyAnimal = enabled;
+                settings.silencer = enabled;
             }
             default -> {
                 context.getSource().sendError(Text.translatable("commands.noellesaddon.lr.invalid", role));

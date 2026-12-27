@@ -21,6 +21,13 @@
   "hud.noellesaddon.purify.hint": "Press [%s] to purify (aim at a player within 4 blocks)",
   "hud.noellesaddon.purify.cooldown": "Purify cooldown: %s s",
   "hud.noellesaddon.purify.channeling": "Purifying...",
+  "hud.noellesaddon.purify.no_money": "Not enough coins to activate ability",
+  "hud.noellesaddon.party_animal.hint": "Open your inventory and click an avatar to boost",
+  "hud.noellesaddon.party_animal.cooldown": "Boost cooldown: %s s",
+  "hud.noellesaddon.party_animal.success": "Successfully boosted %s!",
+  "hud.noellesaddon.silencer.hint": "Open your inventory and click an avatar to silence",
+  "hud.noellesaddon.silencer.cooldown": "Silence cooldown: %s s",
+  "hud.noellesaddon.silencer.success": "Successfully silenced %s!",
   "hud.noellesaddon.holy": "Holy: %s s",
   "task.noellesaddon.soldier": "You want to",
   "announcement.role.lieutenant": "Lieutenant",
@@ -43,5 +50,5 @@
   "commands.noellesaddon.lr.set": "Set addon extension '%s' to %s",
   "commands.noellesaddon.lr.enabled": "enabled",
   "commands.noellesaddon.lr.disabled": "disabled",
-  "commands.noellesaddon.lr.invalid": "Unknown role: %s (available: jester, pathogen, attendant, all)"
+  "commands.noellesaddon.lr.invalid": "Unknown role: %s (available: jester, pathogen, attendant, party_animal, silencer, all)"
 }

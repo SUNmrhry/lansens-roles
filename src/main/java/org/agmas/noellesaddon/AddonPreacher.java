@@ -1,6 +1,7 @@
 package org.agmas.noellesaddon;
 
 import dev.doctor4t.wathe.cca.GameWorldComponent;
+import dev.doctor4t.wathe.cca.PlayerShopComponent;
 import dev.doctor4t.wathe.game.GameFunctions;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -17,7 +18,10 @@ import java.util.UUID;
 public final class AddonPreacher {
     public static final Identifier ROLE_ID = Identifier.of("noellesaddon", "preacher");
     public static final int CHANNEL_TICKS = 100;
-    public static final int COOLDOWN = 15 * 20;
+    public static final int INITIAL_COOLDOWN = 60 * 20;
+    public static final int SUCCESS_COOLDOWN = 90 * 20;
+    public static final int CANCEL_COOLDOWN = 15 * 20;
+    public static final int COST = 150;
     public static final int HOLY_TICKS = 20 * 20;
 
     private static final Map<UUID, Channel> CHANNELS = new HashMap<>();
@@ -61,8 +65,10 @@ public final class AddonPreacher {
         if (caster.squaredDistanceTo(target) > 16.0) {
             return;
         }
+        if (PlayerShopComponent.KEY.get(caster).getBalance() < COST) {
+            return;
+        }
         state.purifyTicks = CHANNEL_TICKS;
-        state.purifyCooldown = COOLDOWN;
         state.sync();
         CHANNELS.put(caster.getUuid(), new Channel(target.getUuid(), caster.getX(), caster.getY(), caster.getZ(),
                 target.getX(), target.getY(), target.getZ(), CHANNEL_TICKS));
@@ -86,6 +92,7 @@ public final class AddonPreacher {
                         AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(caster);
                         if (state.purifyTicks > 0) {
                             state.purifyTicks = 0;
+                            state.purifyCooldown = CANCEL_COOLDOWN;
                             state.sync();
                         }
                     }
@@ -97,8 +104,9 @@ public final class AddonPreacher {
                 state.sync();
                 if (channel.ticksLeft <= 0) {
                     iterator.remove();
-                    state.purifyCooldown = COOLDOWN;
+                    state.purifyCooldown = SUCCESS_COOLDOWN;
                     state.sync();
+                    PlayerShopComponent.KEY.get(caster).addToBalance(-COST);
                     target.getWorld().playSound(null, target.getX(), target.getY(), target.getZ(),
                             SoundEvents.ENTITY_GENERIC_DRINK, SoundCategory.PLAYERS, 1.0F, 1.0F);
                     AddonAbilityStateComponent targetState = AddonAbilityStateComponent.KEY.get(target);

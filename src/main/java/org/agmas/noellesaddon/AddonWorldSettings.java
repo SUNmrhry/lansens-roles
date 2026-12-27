@@ -16,6 +16,8 @@ public class AddonWorldSettings implements Component {
     public boolean jester = true;
     public boolean pathogen = true;
     public boolean attendant = true;
+    public boolean partyAnimal = true;
+    public boolean silencer = true;
 
     public AddonWorldSettings() {
     }
@@ -25,6 +27,8 @@ public class AddonWorldSettings implements Component {
         tag.putBoolean("jester", this.jester);
         tag.putBoolean("pathogen", this.pathogen);
         tag.putBoolean("attendant", this.attendant);
+        tag.putBoolean("party_animal", this.partyAnimal);
+        tag.putBoolean("silencer", this.silencer);
     }
 
     @Override
@@ -32,5 +36,7 @@ public class AddonWorldSettings implements Component {
         this.jester = !tag.contains("jester") || tag.getBoolean("jester");
         this.pathogen = !tag.contains("pathogen") || tag.getBoolean("pathogen");
         this.attendant = !tag.contains("attendant") || tag.getBoolean("attendant");
+        this.partyAnimal = !tag.contains("party_animal") || tag.getBoolean("party_animal");
+        this.silencer = !tag.contains("silencer") || tag.getBoolean("silencer");
     }
 }

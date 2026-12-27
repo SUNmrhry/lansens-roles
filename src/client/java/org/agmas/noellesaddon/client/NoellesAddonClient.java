@@ -21,6 +21,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
+import org.agmas.noellesaddon.AbilitySuccessS2CPayload;
 import org.agmas.noellesaddon.AbilityTogglePayload;
 import org.agmas.noellesaddon.AddonAbilityStateComponent;
 import org.agmas.noellesaddon.AddonAttendant;
@@ -40,6 +41,9 @@ import org.lwjgl.glfw.GLFW;
 
 public class NoellesAddonClient implements ClientModInitializer {
     private static KeyBinding abilityKey;
+    private static Text successMessage;
+    private static int successTicks;
+    private static boolean successPartyAnimal;
 
     @Override
     public void onInitializeClient() {
@@ -58,9 +62,23 @@ public class NoellesAddonClient implements ClientModInitializer {
                     AddonClientSettings.jester = payload.jester();
                     AddonClientSettings.pathogen = payload.pathogen();
                     AddonClientSettings.attendant = payload.attendant();
+                    AddonClientSettings.partyAnimal = payload.partyAnimal();
+                    AddonClientSettings.silencer = payload.silencer();
+                }));
+
+        ClientPlayNetworking.registerGlobalReceiver(AbilitySuccessS2CPayload.ID, (payload, context) ->
+                context.client().execute(() -> {
+                    successMessage = Text.translatable(payload.partyAnimal()
+                            ? "hud.noellesaddon.party_animal.success"
+                            : "hud.noellesaddon.silencer.success", payload.targetName());
+                    successPartyAnimal = payload.partyAnimal();
+                    successTicks = 60;
                 }));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (successTicks > 0) {
+                successTicks--;
+            }
             while (abilityKey.wasPressed()) {
                 if (client.player == null || client.world == null) {
                     continue;
@@ -144,18 +162,25 @@ public class NoellesAddonClient implements ClientModInitializer {
             }
             int right = context.getScaledWindowWidth() - 4;
             int bottom = context.getScaledWindowHeight() - 22;
+            int lineY = bottom;
+            if (successTicks > 0 && successMessage != null) {
+                int color = successPartyAnimal ? 0xFF5AC8 : 0xA79BD8;
+                context.drawTextWithShadow(client.textRenderer, successMessage,
+                        right - client.textRenderer.getWidth(successMessage), bottom, color);
+                lineY -= 10;
+            }
             if (game.isRole(player, AddonRoles.LIEUTENANT)) {
                 if (state.used) {
                     Text line = Text.translatable("hud.noellesaddon.ability.exhausted");
-                    context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), bottom, AddonRoles.NEUTRAL_COLOR);
+                    context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, AddonRoles.NEUTRAL_COLOR);
                 } else {
                     Text line1 = Text.translatable(state.enabled
                             ? "hud.noellesaddon.ability.on"
                             : "hud.noellesaddon.ability.off");
                     Text line2 = Text.translatable(
                             "hud.noellesaddon.ability.hint", abilityKey.getBoundKeyLocalizedText());
-                    context.drawTextWithShadow(client.textRenderer, line1, right - client.textRenderer.getWidth(line1), bottom, AddonRoles.NEUTRAL_COLOR);
-                    context.drawTextWithShadow(client.textRenderer, line2, right - client.textRenderer.getWidth(line2), bottom + 10, AddonRoles.NEUTRAL_COLOR);
+                    context.drawTextWithShadow(client.textRenderer, line1, right - client.textRenderer.getWidth(line1), lineY, AddonRoles.NEUTRAL_COLOR);
+                    context.drawTextWithShadow(client.textRenderer, line2, right - client.textRenderer.getWidth(line2), lineY + 10, AddonRoles.NEUTRAL_COLOR);
                 }
             } else if (game.isRole(player, AddonRoles.SOLDIER)) {
                 String boss = "?";
@@ -166,7 +191,7 @@ public class NoellesAddonClient implements ClientModInitializer {
                     }
                 }
                 Text line = Text.translatable("hud.noellesaddon.soldier.boss", boss);
-                context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), bottom, AddonRoles.NEUTRAL_COLOR);
+                context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, AddonRoles.NEUTRAL_COLOR);
             } else if (AddonAttendant.isAttendant(game, player) && AddonClientSettings.attendant) {
                 Text line;
                 if (state.attendantCooldown > 0) {
@@ -176,24 +201,38 @@ public class NoellesAddonClient implements ClientModInitializer {
                 } else {
                     line = Text.translatable("hud.noellesaddon.attendant.inspect", abilityKey.getBoundKeyLocalizedText());
                 }
-                context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), bottom, 0x6495ED);
+                context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, 0x6495ED);
             } else if (NoellesRolesCompat.isPathogen(player) && AddonClientSettings.pathogen) {
                 if (!NoellesRolesCompat.hasValidTarget(player)) {
                     Text line = Text.translatable(state.pathogenSelfUsed
                             ? "hud.noellesaddon.pathogen.exhausted"
                             : "hud.noellesaddon.pathogen.self", abilityKey.getBoundKeyLocalizedText());
-                    context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), bottom, 0x7FFF00);
+                    context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, 0x7FFF00);
                 }
+            } else if (NoellesRolesCompat.isPartyAnimal(player) && AddonClientSettings.partyAnimal) {
+                int cooldown = NoellesRolesCompat.getAbilityCooldown(player);
+                Text line = cooldown > 0
+                        ? Text.translatable("hud.noellesaddon.party_animal.cooldown", (cooldown + 19) / 20)
+                        : Text.translatable("hud.noellesaddon.party_animal.hint");
+                context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, 0xFF5AC8);
+            } else if (NoellesRolesCompat.isSilencer(player) && AddonClientSettings.silencer) {
+                int cooldown = NoellesRolesCompat.getAbilityCooldown(player);
+                Text line = cooldown > 0
+                        ? Text.translatable("hud.noellesaddon.silencer.cooldown", (cooldown + 19) / 20)
+                        : Text.translatable("hud.noellesaddon.silencer.hint");
+                context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, 0xA79BD8);
             } else if (game.isRole(player, AddonRoles.PREACHER)) {
                 Text line;
                 if (state.purifyTicks > 0) {
                     line = Text.translatable("hud.noellesaddon.purify.channeling");
                 } else if (state.purifyCooldown > 0) {
                     line = Text.translatable("hud.noellesaddon.purify.cooldown", (state.purifyCooldown + 19) / 20);
+                } else if (PlayerShopComponent.KEY.get(player).getBalance() < AddonPreacher.COST) {
+                    line = Text.translatable("hud.noellesaddon.purify.no_money");
                 } else {
                     line = Text.translatable("hud.noellesaddon.purify.hint", abilityKey.getBoundKeyLocalizedText());
                 }
-                context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), bottom, AddonRoles.PREACHER_COLOR);
+                context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, AddonRoles.PREACHER_COLOR);
                 if (state.purifyTicks > 0) {
                     int barWidth = 80;
                     int barHeight = 6;

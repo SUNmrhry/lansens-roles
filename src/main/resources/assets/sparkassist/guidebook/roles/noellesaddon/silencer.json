@@ -1,0 +1,126 @@
+{
+  "entries": [
+    {
+      "id": "noellesroles:silencer",
+      "tab": "ROLE",
+      "sourceModId": "noellesroles",
+      "nameKey": "announcement.role.silencer",
+      "summaryKey": "guidebook.sparkassist.noellesroles.silencer.summary",
+      "pages": [
+        {
+          "blocks": [
+            {
+              "type": "quote",
+              "text": "让目标闭嘴。"
+            },
+            {
+              "type": "section",
+              "text": "沉默",
+              "tone": "danger"
+            },
+            {
+              "type": "bullet",
+              "text": "打开背包界面，点击任意其他存活玩家的头像框，即可对其释放静语。"
+            },
+            {
+              "type": "bullet",
+              "text": "静语持续 60 秒。"
+            },
+            {
+              "type": "bullet",
+              "text": "技能开局冷却 30 秒；每次成功静语后再次冷却 30 秒。"
+            },
+            {
+              "type": "bullet",
+              "text": "成功释放后右下角会显示「成功对[玩家名]静语！」。"
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "section",
+              "text": "沉默效果",
+              "tone": "danger"
+            },
+            {
+              "type": "bullet",
+              "text": "被沉默者无法在语音聊天中说话或听见其他玩家，也无法进食或饮酒。"
+            },
+            {
+              "type": "bullet",
+              "text": "被沉默者的理智消耗速度翻倍。"
+            },
+            {
+              "type": "section",
+              "text": "武器静音加强",
+              "tone": "info"
+            },
+            {
+              "type": "bullet",
+              "text": "使用 Wathe 匕首（knife）时，举刀准备音效和刺杀音效都不会发出。"
+            },
+            {
+              "type": "bullet",
+              "text": "使用 Wathe 左轮（revolver）时，左轮点击音效和开枪音效都不会发出；仅限 Wathe 的 revolver。Derringer 等其他枪械仍保留原音效。"
+            },
+            {
+              "type": "bullet",
+              "text": "使用 Wathe 球棒（bat）进行打击时，打击音效不会发出。"
+            },
+            {
+              "type": "bullet",
+              "text": "验尸官变形成静语者后，同样获得上述武器静音加强。"
+            },
+            {
+              "type": "section",
+              "text": "静默疯魔",
+              "tone": "money"
+            },
+            {
+              "type": "bullet",
+              "text": "花费 350 金币可购买【疯魔模式】，购买冷却 5 分钟。"
+            },
+            {
+              "type": "bullet",
+              "text": "该疯魔不触发全服 BGM、不计入公开疯魔计数，也不会被猎魔人高亮；猎魔人仍会获得猎魔枪。"
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "section",
+              "text": "SparkTraits 联动",
+              "tone": "good"
+            },
+            {
+              "type": "bullet",
+              "text": "安装 SparkTraits 后，被静语且属于有效杀手阵营的玩家，在静语持续期间无法购买物品，也无法使用受支持的主动身份技能。"
+            },
+            {
+              "type": "bullet",
+              "text": "获得【善良】的静语者属于有效好人，因此不受上述技能与商店封锁；但原有的语音、进食、饮酒和理智消耗限制仍然生效。"
+            },
+            {
+              "type": "section",
+              "text": "Lansen’s Roles 说明",
+              "tone": "item"
+            },
+            {
+              "type": "bullet",
+              "text": "以上第一页内容仅在安装 Lansen’s Roles 时生效，可用指令 /wathe:gameSettings set lr silencer false 恢复原机制。"
+            }
+          ]
+        }
+      ],
+      "ownerRoleIds": [],
+      "requiredModIds": [
+        "noellesroles",
+        "noellesaddon"
+      ],
+      "color": "#50466E",
+      "order": 382
+    }
+  ]
+}

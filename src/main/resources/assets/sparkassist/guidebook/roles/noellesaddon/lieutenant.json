@@ -3,7 +3,7 @@
     {
       "id": "noellesaddon:lieutenant",
       "tab": "ROLE",
-      "sourceModId": "noellesaddon",
+      "sourceModId": "Lansen’s Roles",
       "nameKey": "announcement.role.lieutenant",
       "summaryKey": "guidebook.sparkassist.content.role.overview",
       "pages": [
