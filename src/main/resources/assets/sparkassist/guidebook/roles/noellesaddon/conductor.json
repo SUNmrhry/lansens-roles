@@ -1,0 +1,74 @@
+{
+  "entries": [
+    {
+      "id": "noellesroles:conductor",
+      "tab": "ROLE",
+      "sourceModId": "noellesroles",
+      "nameKey": "announcement.role.conductor",
+      "summaryKey": "guidebook.sparkassist.content.role.overview",
+      "pages": [
+        {
+          "blocks": [
+            {
+              "type": "quote",
+              "text": "身为列车长，你的首要任务是维持秩序，保障乘客安全。"
+            },
+            {
+              "type": "section",
+              "text": "列车长万能钥匙",
+              "tone": "item"
+            },
+            {
+              "type": "bullet",
+              "text": "初始携带【列车长万能钥匙】，可以打开列车上的任何门。"
+            },
+            {
+              "type": "bullet",
+              "text": "钥匙拿在手中时对其他玩家可见；死亡后会掉落，也能被其他玩家捡起。"
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "section",
+              "text": "被动技能 · 任务奖励（Lansen’s Roles）"
+            },
+            {
+              "type": "bullet",
+              "text": "每完成一个任务获得 50 金币。"
+            },
+            {
+              "type": "section",
+              "text": "主动技能 · 检视（Lansen’s Roles）",
+              "tone": "money"
+            },
+            {
+              "type": "bullet",
+              "text": "对准一名玩家按下技能键（默认 G），花费 150 金币，随机查看其快捷栏内的一个物品。"
+            },
+            {
+              "type": "bullet",
+              "text": "被查看的物品会显示在屏幕中央的方框中，光标移上去可看到与该玩家看到的完全相同的物品信息。"
+            },
+            {
+              "type": "bullet",
+              "text": "开局冷却 60 秒，每次使用后冷却 90 秒。"
+            },
+            {
+              "type": "bullet",
+              "text": "以上内容仅在安装 Lansen’s Roles 时生效，可用指令 /wathe:gameSettings set lr conductor false 关闭。"
+            }
+          ]
+        }
+      ],
+      "ownerRoleIds": [],
+      "requiredModIds": [
+        "noellesroles",
+        "noellesaddon"
+      ],
+      "color": "#FFCD54",
+      "order": 40
+    }
+  ]
+}

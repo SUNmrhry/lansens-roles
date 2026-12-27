@@ -1,6 +1,6 @@
 package org.agmas.noellesaddon;
 
-import dev.doctor4t.wathe.api.WatheRoles;
+import dev.doctor4t.wathe.api.Role;
 import dev.doctor4t.wathe.api.event.GameEvents;
 import dev.doctor4t.wathe.api.event.KillPlayer;
 import dev.doctor4t.wathe.api.event.RoleAssigned;
@@ -8,6 +8,7 @@ import dev.doctor4t.wathe.api.event.TaskComplete;
 import dev.doctor4t.wathe.cca.GameWorldComponent;
 import dev.doctor4t.wathe.cca.PlayerShopComponent;
 import dev.doctor4t.wathe.game.GameFunctions;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
@@ -16,15 +17,26 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 
 public final class AddonAbilities {
+    public static final Identifier JESTER_ID = Identifier.of("noellesroles", "jester");
+    public static final Identifier CONDUCTOR_ID = Identifier.of("noellesroles", "conductor");
+
     public static void register() {
         RoleAssigned.EVENT.register((player, role) -> {
+            AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(player);
+            state.reset();
             if (role == AddonRoles.LIEUTENANT) {
-                AddonAbilityStateComponent.KEY.get(player).set(true, false, false);
+                state.set(true, false, false);
                 player.giveItemStack(new ItemStack(AddonItems.MILITARY_REVOLVER));
                 player.getItemCooldownManager().set(AddonItems.MILITARY_REVOLVER, AddonItems.MILITARY_REVOLVER_INITIAL_COOLDOWN);
-            } else if (role == WatheRoles.getRole(Identifier.of("noellesroles", "jester"))) {
-                player.giveItemStack(new ItemStack(AddonItems.FAKE_KNIFE));
-                player.giveItemStack(new ItemStack(AddonItems.FAKE_REVOLVER));
+            } else if (role != null && role.identifier().equals(JESTER_ID)) {
+                if (AddonWorldSettings.KEY.get(player.getWorld()).jester) {
+                    player.giveItemStack(new ItemStack(AddonItems.FAKE_KNIFE));
+                    player.giveItemStack(new ItemStack(AddonItems.FAKE_REVOLVER));
+                }
+            } else if (role != null && role.identifier().equals(CONDUCTOR_ID)) {
+                if (AddonWorldSettings.KEY.get(player.getWorld()).conductor) {
+                    state.conductorCooldown = AddonConductor.INITIAL_COOLDOWN;
+                }
             }
         });
 
@@ -42,7 +54,7 @@ public final class AddonAbilities {
             }
             state.set(true, false, true);
             game.addRole(victim, AddonRoles.SOLDIER);
-            AddonAbilityStateComponent.KEY.get(victim).set(false, false, false);
+            AddonAbilityStateComponent.KEY.get(victim).reset();
             PlayerInventory inventory = victim.getInventory();
             for (int i = 0; i < inventory.size(); i++) {
                 ItemStack stack = inventory.getStack(i);
@@ -74,13 +86,30 @@ public final class AddonAbilities {
             GameWorldComponent game = GameWorldComponent.KEY.get(player.getWorld());
             if (game.isRole(player, AddonRoles.SOLDIER)) {
                 PlayerShopComponent.KEY.get(player).addToBalance(50);
+            } else if (isConductor(game, player) && AddonWorldSettings.KEY.get(player.getWorld()).conductor) {
+                PlayerShopComponent.KEY.get(player).addToBalance(50);
+            }
+        });
+
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+                AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(player);
+                if (state.conductorCooldown > 0) {
+                    state.conductorCooldown--;
+                }
+                if (player.getWorld() instanceof ServerWorld world && world.getTime() % 200L == 0L) {
+                    GameWorldComponent game = GameWorldComponent.KEY.get(world);
+                    if (game.isRole(player, AddonRoles.LIEUTENANT) && GameFunctions.isPlayerPlayingAndAlive(player)) {
+                        PlayerShopComponent.KEY.get(player).addToBalance(5);
+                    }
+                }
             }
         });
 
         GameEvents.ON_FINISH_FINALIZE.register((world, game) -> {
             if (world instanceof ServerWorld serverWorld) {
                 for (ServerPlayerEntity player : serverWorld.getPlayers()) {
-                    AddonAbilityStateComponent.KEY.get(player).set(false, false, false);
+                    AddonAbilityStateComponent.KEY.get(player).reset();
                 }
             }
         });
@@ -102,5 +131,10 @@ public final class AddonAbilities {
         game.addRole(player, AddonRoles.LIEUTENANT);
         player.giveItemStack(new ItemStack(AddonItems.MILITARY_REVOLVER));
         AddonAbilityStateComponent.KEY.get(player).set(false, false, true);
+    }
+
+    private static boolean isConductor(GameWorldComponent game, PlayerEntity player) {
+        Role role = game.getRole(player);
+        return role != null && role.identifier().equals(CONDUCTOR_ID);
     }
 }

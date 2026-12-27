@@ -42,6 +42,7 @@ dependencies {
             'libs/fabric-rendering-v1-5.1.0+ab4c25a019.jar'
     )
     modCompileOnly files(
+            'libs/noellesroles-1.7.6-h1.5.6-spark.jar',
             'libs/cardinal-components-base-6.1.1.jar',
             'libs/cardinal-components-entity-6.1.1.jar',
             'libs/cardinal-components-world-6.1.1.jar',

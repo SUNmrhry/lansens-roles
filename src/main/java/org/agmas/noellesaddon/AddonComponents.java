@@ -10,8 +10,10 @@ import org.jetbrains.annotations.NotNull;
 import org.ladysnake.cca.api.v3.entity.EntityComponentFactoryRegistry;
 import org.ladysnake.cca.api.v3.entity.EntityComponentInitializer;
 import org.ladysnake.cca.api.v3.entity.RespawnCopyStrategy;
+import org.ladysnake.cca.api.v3.world.WorldComponentFactoryRegistry;
+import org.ladysnake.cca.api.v3.world.WorldComponentInitializer;
 
-public final class AddonComponents implements EntityComponentInitializer {
+public final class AddonComponents implements EntityComponentInitializer, WorldComponentInitializer {
     public static final ComponentType<Integer> LOCKPICK_USES = Registry.register(
             Registries.DATA_COMPONENT_TYPE,
             NoellesAddon.id("lockpick_uses"),
@@ -23,5 +25,10 @@ public final class AddonComponents implements EntityComponentInitializer {
         registry.beginRegistration(PlayerEntity.class, AddonAbilityStateComponent.KEY)
                 .respawnStrategy(RespawnCopyStrategy.NEVER_COPY)
                 .end(AddonAbilityStateComponent::new);
+    }
+
+    @Override
+    public void registerWorldComponentFactories(@NotNull WorldComponentFactoryRegistry registry) {
+        registry.register(AddonWorldSettings.KEY, world -> new AddonWorldSettings());
     }
 }

@@ -4,7 +4,8 @@
   "package": "org.agmas.noellesaddon.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "JesterMoodMixin",
+    "GameSettingsCommandMixin",
+    "NoellesRolesAbilityMixin",
     "ServerPlayerInteractionManagerMixin"
   ],
   "client": [

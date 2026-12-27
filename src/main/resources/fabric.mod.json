@@ -3,9 +3,12 @@
   "id": "noellesaddon",
   "version": "${version}",
   "name": "Lansen’s Roles",
-  "description": "Adds the Lieutenant, Soldier and Jester support to Noelle's Roles - Wathe.",
+  "description": "An addon branch mod made by Renatus_un for the Spark Express modpack, adding or optimising some roles and features.",
   "authors": [
-    "Renatus_un苏又年&DSH"
+    "Renatus_un(SUNmrhry)"
+  ],
+  "contributors": [
+    "DeepSeek Harness"
   ],
   "license": "LGPL-3.0-or-later",
   "environment": "*",
@@ -25,7 +28,8 @@
   ],
   "custom": {
     "cardinal-components": [
-      "noellesaddon:ability_state"
+      "noellesaddon:ability_state",
+      "noellesaddon:settings"
     ]
   },
   "depends": {
@@ -33,6 +37,7 @@
     "minecraft": "${minecraft_version}",
     "java": ">=21",
     "fabric": "*",
-    "wathe": "*"
+    "wathe": "*",
+    "noellesroles": "*"
   }
 }

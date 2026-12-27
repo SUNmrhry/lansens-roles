@@ -5,7 +5,7 @@
   "item.noellesaddon.military_lockpick.tooltip": "军队内制式的开锁器，右键消耗1点次数打开所有门，蹲+右键消耗3点次数锁门。总次数3点，耗尽销毁，当前还剩%s点",
   "item.noellesaddon.fake_knife": "假刀",
   "item.noellesaddon.fake_revolver": "假左轮手枪",
-  "key.noellesaddon.ability": "少尉技能",
+  "key.noellesaddon.ability": "模组技能",
   "hud.noellesaddon.ability.on": "提拔：开",
   "hud.noellesaddon.ability.off": "提拔：关",
   "hud.noellesaddon.ability.hint": "按下[%s] 打开/关闭技能",
@@ -25,5 +25,9 @@
   "announcement.goal.soldier": "服从上司命令。",
   "announcement.goals.soldier": "服从上司命令。",
   "announcement.win.soldier": "少尉阵营获胜",
-  "game.win.soldier": "少尉和下属清除了所有不稳定因素"
+  "game.win.soldier": "少尉和下属清除了所有不稳定因素",
+  "commands.noellesaddon.lr.set": "已将本模组扩展「%s」设置为%s",
+  "commands.noellesaddon.lr.enabled": "开启",
+  "commands.noellesaddon.lr.disabled": "关闭",
+  "commands.noellesaddon.lr.invalid": "未知的职业：%s（可用：jester、pathogen、conductor、all）"
 }

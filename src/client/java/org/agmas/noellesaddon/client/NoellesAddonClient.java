@@ -16,10 +16,13 @@ import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.HitResult;
 import org.agmas.noellesaddon.AbilityTogglePayload;
 import org.agmas.noellesaddon.AddonAbilityStateComponent;
 import org.agmas.noellesaddon.AddonRoles;
+import org.agmas.noellesaddon.ConductorInspectPayload;
+import org.agmas.noellesaddon.ConductorInspectS2CPayload;
 import org.agmas.noellesaddon.FakeGunShootPayload;
 import org.agmas.noellesaddon.FakeRevolverShootHook;
 import org.agmas.noellesaddon.MilitaryRevolverShootHook;
@@ -38,9 +41,21 @@ public class NoellesAddonClient implements ClientModInitializer {
                 "category.wathe.keybinds"
         ));
 
+        ClientPlayNetworking.registerGlobalReceiver(ConductorInspectS2CPayload.ID, (payload, context) ->
+                context.client().execute(() -> context.client().setScreen(new ConductorInspectScreen(payload.stack()))));
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (abilityKey.wasPressed()) {
-                if (client.player != null) {
+                if (client.player == null || client.world == null) {
+                    continue;
+                }
+                GameWorldComponent game = GameWorldComponent.KEY.get(client.world);
+                Role ownRole = game.getRole(client.player);
+                if (ownRole != null && ownRole.identifier().equals(Identifier.of("noellesroles", "conductor"))) {
+                    HitResult hit = RevolverItem.getGunTarget(client.player);
+                    int targetId = RevolverItem.resolveTargetFromHitResult(client.world, hit);
+                    ClientPlayNetworking.send(new ConductorInspectPayload(targetId));
+                } else {
                     ClientPlayNetworking.send(new AbilityTogglePayload());
                 }
             }

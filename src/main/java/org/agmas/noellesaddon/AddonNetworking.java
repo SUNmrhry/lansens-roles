@@ -15,6 +15,11 @@ public final class AddonNetworking {
 
         PayloadTypeRegistry.playC2S().register(FakeGunShootPayload.ID, FakeGunShootPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(FakeGunShootPayload.ID, (payload, context) -> shootFakeGun(context.player()));
+
+        PayloadTypeRegistry.playC2S().register(ConductorInspectPayload.ID, ConductorInspectPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(ConductorInspectPayload.ID, (payload, context) -> AddonConductor.inspect(context.player(), payload.targetId()));
+
+        PayloadTypeRegistry.playS2C().register(ConductorInspectS2CPayload.ID, ConductorInspectS2CPayload.CODEC);
     }
 
     private static void shootFakeGun(ServerPlayerEntity player) {

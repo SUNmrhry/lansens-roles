@@ -18,6 +18,8 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
     public boolean available;
     public boolean enabled;
     public boolean used;
+    public int conductorCooldown;
+    public boolean pathogenSelfUsed;
 
     public AddonAbilityStateComponent(PlayerEntity player) {
         this.player = player;
@@ -30,6 +32,15 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         this.sync();
     }
 
+    public void reset() {
+        this.available = false;
+        this.enabled = false;
+        this.used = false;
+        this.conductorCooldown = 0;
+        this.pathogenSelfUsed = false;
+        this.sync();
+    }
+
     public void sync() {
         KEY.sync(this.player);
     }
@@ -39,6 +50,8 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         tag.putBoolean("available", this.available);
         tag.putBoolean("enabled", this.enabled);
         tag.putBoolean("used", this.used);
+        tag.putInt("conductorCooldown", this.conductorCooldown);
+        tag.putBoolean("pathogenSelfUsed", this.pathogenSelfUsed);
     }
 
     @Override
@@ -46,5 +59,7 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         this.available = tag.getBoolean("available");
         this.enabled = tag.getBoolean("enabled");
         this.used = tag.getBoolean("used");
+        this.conductorCooldown = tag.getInt("conductorCooldown");
+        this.pathogenSelfUsed = tag.getBoolean("pathogenSelfUsed");
     }
 }
