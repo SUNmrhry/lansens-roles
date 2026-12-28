@@ -7,6 +7,11 @@ import org.jetbrains.annotations.NotNull;
 import org.ladysnake.cca.api.v3.component.ComponentKey;
 import org.ladysnake.cca.api.v3.component.ComponentRegistry;
 import org.ladysnake.cca.api.v3.component.sync.AutoSyncedComponent;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.NbtString;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public class AddonAbilityStateComponent implements AutoSyncedComponent {
@@ -32,6 +37,12 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
     public int prophetCorpseTicks;
     public int athleteCooldown;
     public int agentCooldownReduction;
+    public final List<UUID> arsonistOiled = new ArrayList<>();
+    public boolean arsonistLighterTriggered;
+    public int arsonistLighterChargeTicks;
+    public boolean arsonistLighterReady;
+    public int auxiliaryCooldown;
+    public boolean auxiliaryRevolverGiven;
 
     public AddonAbilityStateComponent(PlayerEntity player) {
         this.player = player;
@@ -61,6 +72,12 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         this.prophetCorpseTicks = 0;
         this.athleteCooldown = 0;
         this.agentCooldownReduction = 0;
+        this.arsonistOiled.clear();
+        this.arsonistLighterTriggered = false;
+        this.arsonistLighterChargeTicks = 0;
+        this.arsonistLighterReady = false;
+        this.auxiliaryCooldown = 0;
+        this.auxiliaryRevolverGiven = false;
         this.sync();
     }
 
@@ -86,6 +103,16 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         tag.putInt("prophetCorpseTicks", this.prophetCorpseTicks);
         tag.putInt("athleteCooldown", this.athleteCooldown);
         tag.putInt("agentCooldownReduction", this.agentCooldownReduction);
+        NbtList oiledList = new NbtList();
+        for (UUID uuid : this.arsonistOiled) {
+            oiledList.add(NbtString.of(uuid.toString()));
+        }
+        tag.put("arsonistOiled", oiledList);
+        tag.putBoolean("arsonistLighterTriggered", this.arsonistLighterTriggered);
+        tag.putInt("arsonistLighterChargeTicks", this.arsonistLighterChargeTicks);
+        tag.putBoolean("arsonistLighterReady", this.arsonistLighterReady);
+        tag.putInt("auxiliaryCooldown", this.auxiliaryCooldown);
+        tag.putBoolean("auxiliaryRevolverGiven", this.auxiliaryRevolverGiven);
     }
 
     @Override
@@ -108,5 +135,15 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         this.prophetCorpseTicks = tag.getInt("prophetCorpseTicks");
         this.athleteCooldown = tag.getInt("athleteCooldown");
         this.agentCooldownReduction = tag.getInt("agentCooldownReduction");
+        this.arsonistOiled.clear();
+        NbtList oiledList = tag.getList("arsonistOiled", NbtElement.STRING_TYPE);
+        for (int i = 0; i < oiledList.size(); i++) {
+            this.arsonistOiled.add(UUID.fromString(oiledList.getString(i)));
+        }
+        this.arsonistLighterTriggered = tag.getBoolean("arsonistLighterTriggered");
+        this.arsonistLighterChargeTicks = tag.getInt("arsonistLighterChargeTicks");
+        this.arsonistLighterReady = tag.getBoolean("arsonistLighterReady");
+        this.auxiliaryCooldown = tag.getInt("auxiliaryCooldown");
+        this.auxiliaryRevolverGiven = tag.getBoolean("auxiliaryRevolverGiven");
     }
 }

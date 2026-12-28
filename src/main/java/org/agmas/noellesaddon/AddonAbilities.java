@@ -46,6 +46,12 @@ public final class AddonAbilities {
             } else if (role == AddonRoles.ATHLETE) {
                 state.athleteCooldown = AddonAthlete.INITIAL_COOLDOWN;
                 state.sync();
+            } else if (role == AddonRoles.ARSONIST) {
+                AddonArsonist.giveStartingItems(player);
+            } else if (role == AddonRoles.AUXILIARY_POLICE) {
+                state.auxiliaryCooldown = AddonAuxiliary.INITIAL_COOLDOWN;
+                state.sync();
+                AddonAuxiliary.checkRevolver(player);
             }
         });
 
@@ -90,6 +96,10 @@ public final class AddonAbilities {
                 victimState.sync();
                 return KillPlayer.KillResult.cancel();
             }
+            KillPlayer.KillResult catResult = AddonSchrodingerCat.onKill(victim, killer, deathReason);
+            if (catResult != null) {
+                return catResult;
+            }
             if (killer == null || killer == victim) {
                 return null;
             }
@@ -117,6 +127,7 @@ public final class AddonAbilities {
 
         KillPlayer.AFTER.register((victim, killer, deathReason) -> {
             AddonProphet.onKill(victim, killer);
+            AddonAuxiliary.onDeath(victim);
             GameWorldComponent game = GameWorldComponent.KEY.get(victim.getWorld());
             if (killer != null && killer != victim) {
                 AddonAgent.onKnifeKill(victim, killer, deathReason);
@@ -161,6 +172,12 @@ public final class AddonAbilities {
                         state.sync();
                     }
                 }
+                if (state.auxiliaryCooldown > 0) {
+                    state.auxiliaryCooldown--;
+                    if (state.auxiliaryCooldown % 20 == 0) {
+                        state.sync();
+                    }
+                }
                 if (player.getWorld() instanceof ServerWorld world && world.getTime() % 200L == 0L) {
                     GameWorldComponent game = GameWorldComponent.KEY.get(world);
                     if (game.isRole(player, AddonRoles.LIEUTENANT) && GameFunctions.isPlayerPlayingAndAlive(player)) {
@@ -170,6 +187,7 @@ public final class AddonAbilities {
             }
             AddonPreacher.tick(server);
             AddonProphet.tick(server);
+            AddonArsonist.tick(server);
         });
 
         GameEvents.ON_FINISH_FINALIZE.register((world, game) -> {
@@ -185,6 +203,10 @@ public final class AddonAbilities {
         GameWorldComponent game = GameWorldComponent.KEY.get(player.getWorld());
         if (game.isRole(player, AddonRoles.ATHLETE) && player instanceof ServerPlayerEntity serverPlayer) {
             AddonAthlete.use(serverPlayer);
+            return;
+        }
+        if (game.isRole(player, AddonRoles.AUXILIARY_POLICE) && player instanceof ServerPlayerEntity serverPlayer) {
+            AddonAuxiliary.use(serverPlayer);
             return;
         }
         if (!game.isRole(player, AddonRoles.LIEUTENANT)) {

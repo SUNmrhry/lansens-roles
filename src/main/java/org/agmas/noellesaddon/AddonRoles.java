@@ -63,6 +63,42 @@ public final class AddonRoles {
             true
     ));
 
+    public static final int ARSONIST_COLOR = 0xFF8C00;
+
+    public static final Role ARSONIST = WatheRoles.registerRole(new Role(
+            NoellesAddon.id("arsonist"),
+            ARSONIST_COLOR,
+            false,
+            false,
+            Role.MoodType.FAKE,
+            -1,
+            false
+    ));
+
+    public static final int AUXILIARY_POLICE_COLOR = 0x3A7BD5;
+
+    public static final Role AUXILIARY_POLICE = WatheRoles.registerRole(new Role(
+            NoellesAddon.id("auxiliary_police"),
+            AUXILIARY_POLICE_COLOR,
+            true,
+            false,
+            Role.MoodType.REAL,
+            WatheRoles.CIVILIAN.getMaxSprintTime(),
+            false
+    ));
+
+    public static final int SCHRODINGER_CAT_COLOR = 0x9E8CB8;
+
+    public static final Role SCHRODINGER_CAT = WatheRoles.registerRole(new Role(
+            NoellesAddon.id("schrodinger_cat"),
+            SCHRODINGER_CAT_COLOR,
+            false,
+            false,
+            Role.MoodType.NONE,
+            -1,
+            false
+    ));
+
     public static void register() {
         SOLDIER.setAppearanceCondition(context -> false);
     }

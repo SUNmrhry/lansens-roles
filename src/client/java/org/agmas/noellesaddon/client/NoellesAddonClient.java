@@ -20,6 +20,7 @@ import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.ItemCooldownManager;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.text.Text;
@@ -31,6 +32,7 @@ import org.agmas.noellesaddon.AbilitySuccessS2CPayload;
 import org.agmas.noellesaddon.AbilityTogglePayload;
 import org.agmas.noellesaddon.AddonAbilityStateComponent;
 import org.agmas.noellesaddon.AddonItems;
+import org.agmas.noellesaddon.AddonArsonist;
 import org.agmas.noellesaddon.AddonAthlete;
 import org.agmas.noellesaddon.AddonAttendant;
 import org.agmas.noellesaddon.AddonPreacher;
@@ -50,6 +52,8 @@ import org.agmas.noellesaddon.ProphetDeathS2CPayload;
 import org.agmas.noellesaddon.ProphetUsePayload;
 import org.agmas.noellesaddon.PurifyPayload;
 import org.agmas.noellesaddon.WorldSettingsS2CPayload;
+import org.agmas.noellesaddon.mixin.ItemCooldownEntryAccessor;
+import org.agmas.noellesaddon.mixin.ItemCooldownManagerAccessor;
 import org.lwjgl.glfw.GLFW;
 import java.util.UUID;
 
@@ -193,6 +197,16 @@ public class NoellesAddonClient implements ClientModInitializer {
                     return GetInstinctHighlight.HighlightResult.always(role.color(), GetInstinctHighlight.HighlightResult.PRIORITY_HIGH);
                 }
             }
+            if (role == AddonRoles.ARSONIST) {
+                if (target instanceof PlayerEntity targetPlayer) {
+                    AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(client.player);
+                    if (state.arsonistOiled.contains(targetPlayer.getUuid())) {
+                        return GetInstinctHighlight.HighlightResult.withKeybind(AddonArsonist.HIGHLIGHT_COLOR, GetInstinctHighlight.HighlightResult.PRIORITY_HIGH);
+                    }
+                    return GetInstinctHighlight.HighlightResult.skip();
+                }
+                return null;
+            }
             if (role == AddonRoles.LIEUTENANT) {
                 if (!(target instanceof PlayerEntity targetPlayer)) {
                     return null;
@@ -250,6 +264,12 @@ public class NoellesAddonClient implements ClientModInitializer {
             }
             if (!GameFunctions.isPlayerAliveAndSurvival(player)) {
                 return;
+            }
+            if (game.isRole(player, AddonRoles.ARSONIST) && state.arsonistLighterReady) {
+                Text ready = Text.translatable("hud.noellesaddon.arsonist.ready");
+                context.drawTextWithShadow(client.textRenderer, ready,
+                        (context.getScaledWindowWidth() - client.textRenderer.getWidth(ready)) / 2,
+                        context.getScaledWindowHeight() - 59, 0xFFA500);
             }
             int right = context.getScaledWindowWidth() - 4;
             int bottom = context.getScaledWindowHeight() - 22;
@@ -361,6 +381,23 @@ public class NoellesAddonClient implements ClientModInitializer {
                     context.drawTextWithShadow(client.textRenderer, line,
                             (context.getScaledWindowWidth() - client.textRenderer.getWidth(line)) / 2, y - 12, AddonRoles.PREACHER_COLOR);
                 }
+            } else if (game.isRole(player, AddonRoles.AUXILIARY_POLICE)) {
+                Text line = state.auxiliaryCooldown > 0
+                        ? Text.translatable("hud.noellesaddon.auxiliary.cooldown", (state.auxiliaryCooldown + 19) / 20)
+                        : Text.translatable("hud.noellesaddon.auxiliary.hint", abilityKey.getBoundKeyLocalizedText());
+                context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, AddonRoles.AUXILIARY_POLICE_COLOR);
+            } else if (game.isRole(player, AddonRoles.ARSONIST)) {
+                int cd = 0;
+                ItemCooldownManager manager = player.getItemCooldownManager();
+                ItemCooldownManagerAccessor accessor = (ItemCooldownManagerAccessor) manager;
+                Object entry = accessor.getEntries().get(AddonItems.OIL_BARREL);
+                if (entry instanceof ItemCooldownEntryAccessor entryAccessor) {
+                    cd = Math.max(0, entryAccessor.getEndTick() - accessor.getTick());
+                }
+                Text line = cd > 0
+                        ? Text.translatable("hud.noellesaddon.arsonist.cooldown", (cd + 19) / 20)
+                        : Text.translatable("hud.noellesaddon.arsonist.hint");
+                context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, AddonRoles.ARSONIST_COLOR);
             }
             if (AddonClientSettings.prophet && prophetDeathTicks > 0 && prophetDeathMessage != null) {
                 int x = (context.getScaledWindowWidth() - client.textRenderer.getWidth(prophetDeathMessage)) / 2;

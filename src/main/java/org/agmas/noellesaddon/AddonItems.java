@@ -41,9 +41,22 @@ public final class AddonItems {
             new FakeRevolverItem(new Item.Settings().maxCount(1))
     );
 
+    public static final Item OIL_BARREL = Registry.register(
+            Registries.ITEM,
+            NoellesAddon.id("oil_barrel"),
+            new OilBarrelItem(new Item.Settings().maxCount(1))
+    );
+
+    public static final Item LIGHTER = Registry.register(
+            Registries.ITEM,
+            NoellesAddon.id("lighter"),
+            new LighterItem(new Item.Settings().maxCount(1))
+    );
+
     public static void register() {
         GameConstants.ITEM_COOLDOWNS.put(MILITARY_REVOLVER, MILITARY_REVOLVER_COOLDOWN);
         GameConstants.ITEM_COOLDOWNS.put(FAKE_REVOLVER, MILITARY_REVOLVER_COOLDOWN);
         GameConstants.ITEM_COOLDOWNS.put(MILITARY_KNIFE, GameConstants.ITEM_COOLDOWNS.get(WatheItems.KNIFE));
+        GameConstants.ITEM_COOLDOWNS.put(OIL_BARREL, AddonArsonist.OIL_BARREL_COOLDOWN);
     }
 }

@@ -1,0 +1,58 @@
+{
+  "entries": [
+    {
+      "id": "noellesaddon:arsonist",
+      "tab": "ROLE",
+      "sourceModId": "Lansen’s Roles",
+      "nameKey": "announcement.role.arsonist",
+      "summaryKey": "guidebook.sparkassist.content.role.overview",
+      "pages": [
+        {
+          "blocks": [
+            {
+              "type": "quote",
+              "text": "中立阵营 · 假心情 · 无限体力。"
+            },
+            {
+              "type": "section",
+              "text": "被动技能 · 本能透视",
+              "tone": "good"
+            },
+            {
+              "type": "bullet",
+              "text": "按下左 Alt 时，已浇油的玩家会以橘黄色框高亮。"
+            },
+            {
+              "type": "section",
+              "text": "登场物品",
+              "tone": "item"
+            },
+            {
+              "type": "bullet",
+              "text": "油桶：开局冷却 60 秒，之后每次使用冷却 20 秒。对准 3 格内的一名玩家使用，为其浇油。"
+            },
+            {
+              "type": "bullet",
+              "text": "打火机：开局不可使用并带暗色滤镜。当存活玩家中已浇油者首次达到存活人数的 5/6 时，进入 30 秒倒计时；结束后滤镜消失并提示“可点燃”。"
+            },
+            {
+              "type": "section",
+              "text": "胜利条件",
+              "tone": "danger"
+            },
+            {
+              "type": "bullet",
+              "text": "手持可点燃的打火机右键，点燃所有已浇油的存活玩家并独自获胜。主标题“纵火犯胜利”，副标题“自豪吧，你们很强”。"
+            }
+          ]
+        }
+      ],
+      "ownerRoleIds": [],
+      "requiredModIds": [
+        "noellesaddon"
+      ],
+      "color": "#FF8C00",
+      "order": 204
+    }
+  ]
+}
