@@ -12,7 +12,7 @@ import java.util.UUID;
 @Mixin(targets = "dev.caecorthus.sparkwitch.skill.WitchSkillUseService")
 public class WitchSkillUseMixin {
     @Inject(method = "use", at = @At("HEAD"), cancellable = true)
-    private static void noellesaddon$prophetUse(ServerPlayerEntity player, Optional<UUID> targetUuid, CallbackInfoReturnable<Boolean> cir) {
+    private static void lansens_roles$prophetUse(ServerPlayerEntity player, Optional<UUID> targetUuid, CallbackInfoReturnable<Boolean> cir) {
         if (AddonProphet.isProphet(player) && AddonProphet.isEnabled(player.getWorld())) {
             cir.setReturnValue(true);
         }

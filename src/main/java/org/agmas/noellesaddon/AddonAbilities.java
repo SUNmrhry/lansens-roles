@@ -63,6 +63,8 @@ public final class AddonAbilities {
 
         GameEvents.ON_FINISH_INITIALIZE.register((world, game) -> {
             if (world instanceof ServerWorld serverWorld) {
+                AddonCount.clear(serverWorld);
+                AddonArsonist.clearCountdown(serverWorld);
                 AddonWorldSettings settings = AddonWorldSettings.KEY.get(serverWorld);
                 settings.startPlayerCount = game.getAllPlayers().size();
                 for (ServerPlayerEntity player : serverWorld.getPlayers()) {
@@ -90,7 +92,7 @@ public final class AddonAbilities {
                 return false;
             }
             if (attacker != victim && attacker instanceof ServerPlayerEntity) {
-                MilitaryKnifeItem.consumeUses(attacker.getMainHandStack(), MilitaryKnifeItem.KNOCKBACK_COST);
+                MilitaryKnifeItem.consumeUses(attacker.getMainHandStack(), MilitaryKnifeItem.KNOCKBACK_COST, attacker);
             }
             return true;
         });
@@ -157,7 +159,8 @@ public final class AddonAbilities {
 
         TaskComplete.EVENT.register((player, taskType) -> {
             GameWorldComponent game = GameWorldComponent.KEY.get(player.getWorld());
-            if (game.isRole(player, AddonRoles.SOLDIER) || game.isRole(player, AddonRoles.PREACHER)) {
+            if (game.isRole(player, AddonRoles.SOLDIER) || game.isRole(player, AddonRoles.PREACHER)
+                    || game.isRole(player, AddonRoles.ARSONIST) || game.isRole(player, AddonRoles.ATHLETE)) {
                 PlayerShopComponent.KEY.get(player).addToBalance(50);
             } else if (isAttendant(game, player) && AddonWorldSettings.KEY.get(player.getWorld()).attendant) {
                 PlayerShopComponent.KEY.get(player).addToBalance(50);
@@ -200,14 +203,24 @@ public final class AddonAbilities {
             }
             AddonPreacher.tick(server);
             AddonProphet.tick(server);
+            AddonAthlete.tick(server);
             AddonArsonist.tick(server);
             AddonCount.tick(server);
         });
 
         GameEvents.ON_FINISH_FINALIZE.register((world, game) -> {
             if (world instanceof ServerWorld serverWorld) {
+                AddonCount.clear(serverWorld);
+                AddonArsonist.clearCountdown(serverWorld);
                 for (ServerPlayerEntity player : serverWorld.getPlayers()) {
-                    AddonAbilityStateComponent.KEY.get(player).reset();
+                    AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(player);
+                    if (state.athleteCarried != null) {
+                        ServerPlayerEntity carried = serverWorld.getServer().getPlayerManager().getPlayer(state.athleteCarried);
+                        if (carried != null && carried.getVehicle() == player) {
+                            carried.stopRiding();
+                        }
+                    }
+                    state.reset();
                 }
             }
         });

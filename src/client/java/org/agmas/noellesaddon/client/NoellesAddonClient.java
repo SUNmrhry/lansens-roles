@@ -38,8 +38,10 @@ import org.agmas.noellesaddon.AddonAttendant;
 import org.agmas.noellesaddon.AddonPreacher;
 import org.agmas.noellesaddon.AddonProphet;
 import org.agmas.noellesaddon.AddonRoles;
+import org.agmas.noellesaddon.ArsonistCountdownS2CPayload;
 import org.agmas.noellesaddon.AttendantInspectPayload;
 import org.agmas.noellesaddon.AttendantInspectS2CPayload;
+import org.agmas.noellesaddon.CenterMessageS2CPayload;
 import org.agmas.noellesaddon.EdictS2CPayload;
 import org.agmas.noellesaddon.FakeGunShootPayload;
 import org.agmas.noellesaddon.FakeRevolverShootHook;
@@ -66,6 +68,8 @@ public class NoellesAddonClient implements ClientModInitializer {
     private static Text prophetDeathMessage;
     private static int prophetDeathTicks;
     private static boolean prophetCameraActive;
+    private static Text centerMessage;
+    private static int centerMessageTicks;
 
     @Override
     public void onInitializeClient() {
@@ -92,24 +96,32 @@ public class NoellesAddonClient implements ClientModInitializer {
                     AddonClientSettings.partyAnimal = payload.partyAnimal();
                     AddonClientSettings.silencer = payload.silencer();
                     AddonClientSettings.prophet = payload.prophet();
-                    AddonClientSettings.arsonistKey = payload.arsonistKey();
                 }));
 
         ClientPlayNetworking.registerGlobalReceiver(EdictS2CPayload.ID, (payload, context) ->
                 context.client().execute(() -> AddonClientSettings.edictTicks = payload.ticks()));
 
+        ClientPlayNetworking.registerGlobalReceiver(ArsonistCountdownS2CPayload.ID, (payload, context) ->
+                context.client().execute(() -> AddonClientSettings.arsonistCountdownTicks = payload.ticks()));
+
+        ClientPlayNetworking.registerGlobalReceiver(CenterMessageS2CPayload.ID, (payload, context) ->
+                context.client().execute(() -> {
+                    centerMessage = Text.translatable(payload.translationKey());
+                    centerMessageTicks = 60;
+                }));
+
         ClientPlayNetworking.registerGlobalReceiver(AbilitySuccessS2CPayload.ID, (payload, context) ->
                 context.client().execute(() -> {
                     successMessage = Text.translatable(payload.partyAnimal()
-                            ? "hud.noellesaddon.party_animal.success"
-                            : "hud.noellesaddon.silencer.success", payload.targetName());
+                            ? "hud.lansens_roles.party_animal.success"
+                            : "hud.lansens_roles.silencer.success", payload.targetName());
                     successPartyAnimal = payload.partyAnimal();
                     successTicks = 60;
                 }));
 
         ClientPlayNetworking.registerGlobalReceiver(ProphetDeathS2CPayload.ID, (payload, context) ->
                 context.client().execute(() -> {
-                    prophetDeathMessage = Text.translatable("hud.noellesaddon.prophet.death_prefix", payload.victimName())
+                    prophetDeathMessage = Text.translatable("hud.lansens_roles.prophet.death_prefix", payload.victimName())
                             .append(Text.translatable(payload.killerRoleKey()).withColor(payload.killerColor()));
                     prophetDeathTicks = 100;
                 }));
@@ -123,6 +135,12 @@ public class NoellesAddonClient implements ClientModInitializer {
             }
             if (AddonClientSettings.edictTicks > 0) {
                 AddonClientSettings.edictTicks--;
+            }
+            if (AddonClientSettings.arsonistCountdownTicks > 0) {
+                AddonClientSettings.arsonistCountdownTicks--;
+            }
+            if (centerMessageTicks > 0) {
+                centerMessageTicks--;
             }
             if (client.player != null && client.world != null) {
                 AddonAbilityStateComponent prophetState = AddonAbilityStateComponent.KEY.get(client.player);
@@ -269,21 +287,33 @@ public class NoellesAddonClient implements ClientModInitializer {
                 context.fillGradient(0, height - height / 3, width, height, 0x00101822, 0xAA0A0F16);
             }
             if (state.holyTicks > 0) {
-                Text holy = Text.translatable("hud.noellesaddon.holy", (state.holyTicks + 19) / 20);
+                Text holy = Text.translatable("hud.lansens_roles.holy", (state.holyTicks + 19) / 20);
                 context.drawTextWithShadow(client.textRenderer, holy,
-                        (context.getScaledWindowWidth() - client.textRenderer.getWidth(holy)) / 2, 6, AddonRoles.PREACHER_COLOR);
+                        (context.getScaledWindowWidth() - client.textRenderer.getWidth(holy)) / 2, 24, AddonRoles.PREACHER_COLOR);
             }
             if (AddonClientSettings.edictTicks > 0) {
-                Text edict = Text.translatable("hud.noellesaddon.count.edict", (AddonClientSettings.edictTicks + 19) / 20);
-                int edictY = state.holyTicks > 0 ? 18 : 6;
+                Text edict = Text.translatable("hud.lansens_roles.count.edict", (AddonClientSettings.edictTicks + 19) / 20);
+                int edictY = state.holyTicks > 0 ? 36 : 24;
                 context.drawTextWithShadow(client.textRenderer, edict,
                         (context.getScaledWindowWidth() - client.textRenderer.getWidth(edict)) / 2, edictY, AddonRoles.COUNT_COLOR);
+            }
+            if (AddonClientSettings.arsonistCountdownTicks > 0) {
+                Text countdown = Text.translatable("hud.lansens_roles.arsonist.countdown",
+                        (AddonClientSettings.arsonistCountdownTicks + 19) / 20);
+                context.drawTextWithShadow(client.textRenderer, countdown,
+                        (context.getScaledWindowWidth() - client.textRenderer.getWidth(countdown)) / 2,
+                        context.getScaledWindowHeight() - 88, AddonRoles.ARSONIST_COLOR);
+            }
+            if (centerMessageTicks > 0 && centerMessage != null) {
+                context.drawTextWithShadow(client.textRenderer, centerMessage,
+                        (context.getScaledWindowWidth() - client.textRenderer.getWidth(centerMessage)) / 2,
+                        context.getScaledWindowHeight() / 2 - 20, 0xFFFFFF);
             }
             if (!GameFunctions.isPlayerAliveAndSurvival(player)) {
                 return;
             }
             if (game.isRole(player, AddonRoles.ARSONIST) && state.arsonistLighterReady) {
-                Text ready = Text.translatable("hud.noellesaddon.arsonist.ready");
+                Text ready = Text.translatable("hud.lansens_roles.arsonist.ready");
                 context.drawTextWithShadow(client.textRenderer, ready,
                         (context.getScaledWindowWidth() - client.textRenderer.getWidth(ready)) / 2,
                         context.getScaledWindowHeight() - 59, 0xFFA500);
@@ -299,14 +329,14 @@ public class NoellesAddonClient implements ClientModInitializer {
             }
             if (game.isRole(player, AddonRoles.LIEUTENANT)) {
                 if (state.used) {
-                    Text line = Text.translatable("hud.noellesaddon.ability.exhausted");
+                    Text line = Text.translatable("hud.lansens_roles.ability.exhausted");
                     context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, AddonRoles.NEUTRAL_COLOR);
                 } else {
                     Text line1 = Text.translatable(state.enabled
-                            ? "hud.noellesaddon.ability.on"
-                            : "hud.noellesaddon.ability.off");
+                            ? "hud.lansens_roles.ability.on"
+                            : "hud.lansens_roles.ability.off");
                     Text line2 = Text.translatable(
-                            "hud.noellesaddon.ability.hint", abilityKey.getBoundKeyLocalizedText());
+                            "hud.lansens_roles.ability.hint", abilityKey.getBoundKeyLocalizedText());
                     context.drawTextWithShadow(client.textRenderer, line1, right - client.textRenderer.getWidth(line1), lineY, AddonRoles.NEUTRAL_COLOR);
                     context.drawTextWithShadow(client.textRenderer, line2, right - client.textRenderer.getWidth(line2), lineY + 10, AddonRoles.NEUTRAL_COLOR);
                 }
@@ -318,73 +348,79 @@ public class NoellesAddonClient implements ClientModInitializer {
                         break;
                     }
                 }
-                Text line = Text.translatable("hud.noellesaddon.soldier.boss", boss);
+                Text line = Text.translatable("hud.lansens_roles.soldier.boss", boss);
                 context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, AddonRoles.NEUTRAL_COLOR);
             } else if (AddonAttendant.isAttendant(game, player) && AddonClientSettings.attendant) {
                 Text line;
                 if (state.attendantCooldown > 0) {
-                    line = Text.translatable("hud.noellesaddon.attendant.cooldown", (state.attendantCooldown + 19) / 20);
+                    line = Text.translatable("hud.lansens_roles.attendant.cooldown", (state.attendantCooldown + 19) / 20);
                 } else if (PlayerShopComponent.KEY.get(player).getBalance() < AddonAttendant.COST) {
-                    line = Text.translatable("hud.noellesaddon.attendant.no_money", abilityKey.getBoundKeyLocalizedText());
+                    line = Text.translatable("hud.lansens_roles.attendant.no_money", abilityKey.getBoundKeyLocalizedText());
                 } else {
-                    line = Text.translatable("hud.noellesaddon.attendant.inspect", abilityKey.getBoundKeyLocalizedText());
+                    line = Text.translatable("hud.lansens_roles.attendant.inspect", abilityKey.getBoundKeyLocalizedText());
                 }
                 context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, 0x6495ED);
             } else if (NoellesRolesCompat.isPathogen(player) && AddonClientSettings.pathogen) {
                 if (!NoellesRolesCompat.hasValidTarget(player)) {
                     Text line = Text.translatable(state.pathogenSelfUsed
-                            ? "hud.noellesaddon.pathogen.exhausted"
-                            : "hud.noellesaddon.pathogen.self", abilityKey.getBoundKeyLocalizedText());
+                            ? "hud.lansens_roles.pathogen.exhausted"
+                            : "hud.lansens_roles.pathogen.self", abilityKey.getBoundKeyLocalizedText());
                     context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, 0x7FFF00);
                 }
             } else if (NoellesRolesCompat.isPartyAnimal(player) && AddonClientSettings.partyAnimal) {
                 int cooldown = NoellesRolesCompat.getAbilityCooldown(player);
                 Text line = cooldown > 0
-                        ? Text.translatable("hud.noellesaddon.party_animal.cooldown", (cooldown + 19) / 20)
-                        : Text.translatable("hud.noellesaddon.party_animal.hint");
+                        ? Text.translatable("hud.lansens_roles.party_animal.cooldown", (cooldown + 19) / 20)
+                        : Text.translatable("hud.lansens_roles.party_animal.hint");
                 context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, 0xFF5AC8);
             } else if (NoellesRolesCompat.isSilencer(player) && AddonClientSettings.silencer) {
                 int cooldown = NoellesRolesCompat.getAbilityCooldown(player);
                 Text line = cooldown > 0
-                        ? Text.translatable("hud.noellesaddon.silencer.cooldown", (cooldown + 19) / 20)
-                        : Text.translatable("hud.noellesaddon.silencer.hint");
+                        ? Text.translatable("hud.lansens_roles.silencer.cooldown", (cooldown + 19) / 20)
+                        : Text.translatable("hud.lansens_roles.silencer.hint");
                 context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, 0xA79BD8);
             } else if (AddonProphet.isProphet(player) && AddonClientSettings.prophet) {
                 int prophetColor = game.getRole(player) != null ? game.getRole(player).color() : 0xD4A237;
                 Text line;
                 if (state.prophetSpectateTicks > 0) {
-                    line = Text.translatable("hud.noellesaddon.prophet.spectating",
+                    line = Text.translatable("hud.lansens_roles.prophet.spectating",
                             targetName(client, state.prophetTarget), (state.prophetSpectateTicks + 19) / 20);
                     context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, prophetColor);
                 } else if (AddonProphet.getCooldown(player) > 0) {
-                    line = Text.translatable("hud.noellesaddon.prophet.cooldown", (AddonProphet.getCooldown(player) + 19) / 20);
+                    line = Text.translatable("hud.lansens_roles.prophet.cooldown", (AddonProphet.getCooldown(player) + 19) / 20);
                     context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, prophetColor);
                 } else if (state.prophetMarked && state.prophetTarget != null) {
-                    line = Text.translatable("hud.noellesaddon.prophet.marked", targetName(client, state.prophetTarget));
+                    line = Text.translatable("hud.lansens_roles.prophet.marked", targetName(client, state.prophetTarget));
                     context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, prophetColor);
                     Text line2 = PlayerShopComponent.KEY.get(player).getBalance() < AddonProphet.COST
-                            ? Text.translatable("hud.noellesaddon.prophet.no_money")
-                            : Text.translatable("hud.noellesaddon.prophet.spectate_hint", abilityKey.getBoundKeyLocalizedText());
+                            ? Text.translatable("hud.lansens_roles.prophet.no_money")
+                            : Text.translatable("hud.lansens_roles.prophet.spectate_hint", abilityKey.getBoundKeyLocalizedText());
                     context.drawTextWithShadow(client.textRenderer, line2, right - client.textRenderer.getWidth(line2), lineY + 10, prophetColor);
                 } else {
-                    line = Text.translatable("hud.noellesaddon.prophet.hint", abilityKey.getBoundKeyLocalizedText());
+                    line = Text.translatable("hud.lansens_roles.prophet.hint", abilityKey.getBoundKeyLocalizedText());
                     context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, prophetColor);
                 }
             } else if (game.isRole(player, AddonRoles.ATHLETE)) {
-                Text line = state.athleteCooldown > 0
-                        ? Text.translatable("hud.noellesaddon.athlete.cooldown", (state.athleteCooldown + 19) / 20)
-                        : Text.translatable("hud.noellesaddon.athlete.hint", abilityKey.getBoundKeyLocalizedText());
+                Text line;
+                if (state.athleteCarried != null) {
+                    line = Text.translatable("hud.lansens_roles.athlete.carrying",
+                            targetName(client, state.athleteCarried), abilityKey.getBoundKeyLocalizedText());
+                } else if (state.athleteCooldown > 0) {
+                    line = Text.translatable("hud.lansens_roles.athlete.cooldown", (state.athleteCooldown + 19) / 20);
+                } else {
+                    line = Text.translatable("hud.lansens_roles.athlete.hint", abilityKey.getBoundKeyLocalizedText());
+                }
                 context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, AddonRoles.ATHLETE_COLOR);
             } else if (game.isRole(player, AddonRoles.PREACHER)) {
                 Text line;
                 if (state.purifyTicks > 0) {
-                    line = Text.translatable("hud.noellesaddon.purify.channeling");
+                    line = Text.translatable("hud.lansens_roles.purify.channeling");
                 } else if (state.purifyCooldown > 0) {
-                    line = Text.translatable("hud.noellesaddon.purify.cooldown", (state.purifyCooldown + 19) / 20);
+                    line = Text.translatable("hud.lansens_roles.purify.cooldown", (state.purifyCooldown + 19) / 20);
                 } else if (PlayerShopComponent.KEY.get(player).getBalance() < AddonPreacher.COST) {
-                    line = Text.translatable("hud.noellesaddon.purify.no_money");
+                    line = Text.translatable("hud.lansens_roles.purify.no_money");
                 } else {
-                    line = Text.translatable("hud.noellesaddon.purify.hint", abilityKey.getBoundKeyLocalizedText());
+                    line = Text.translatable("hud.lansens_roles.purify.hint", abilityKey.getBoundKeyLocalizedText());
                 }
                 context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, AddonRoles.PREACHER_COLOR);
                 if (state.purifyTicks > 0) {
@@ -400,8 +436,8 @@ public class NoellesAddonClient implements ClientModInitializer {
                 }
             } else if (game.isRole(player, AddonRoles.AUXILIARY_POLICE)) {
                 Text line = state.auxiliaryCooldown > 0
-                        ? Text.translatable("hud.noellesaddon.auxiliary.cooldown", (state.auxiliaryCooldown + 19) / 20)
-                        : Text.translatable("hud.noellesaddon.auxiliary.hint", abilityKey.getBoundKeyLocalizedText());
+                        ? Text.translatable("hud.lansens_roles.auxiliary.cooldown", (state.auxiliaryCooldown + 19) / 20)
+                        : Text.translatable("hud.lansens_roles.auxiliary.hint", abilityKey.getBoundKeyLocalizedText());
                 context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, AddonRoles.AUXILIARY_POLICE_COLOR);
             } else if (game.isRole(player, AddonRoles.ARSONIST)) {
                 int cd = 0;
@@ -412,13 +448,13 @@ public class NoellesAddonClient implements ClientModInitializer {
                     cd = Math.max(0, entryAccessor.getEndTick() - accessor.getTick());
                 }
                 Text line = cd > 0
-                        ? Text.translatable("hud.noellesaddon.arsonist.cooldown", (cd + 19) / 20)
-                        : Text.translatable("hud.noellesaddon.arsonist.hint");
+                        ? Text.translatable("hud.lansens_roles.arsonist.cooldown", (cd + 19) / 20)
+                        : Text.translatable("hud.lansens_roles.arsonist.hint");
                 context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, AddonRoles.ARSONIST_COLOR);
             } else if (game.isRole(player, AddonRoles.COUNT)) {
                 Text line = state.countCooldown > 0
-                        ? Text.translatable("hud.noellesaddon.count.cooldown", (state.countCooldown + 19) / 20)
-                        : Text.translatable("hud.noellesaddon.count.hint", abilityKey.getBoundKeyLocalizedText());
+                        ? Text.translatable("hud.lansens_roles.count.cooldown", (state.countCooldown + 19) / 20)
+                        : Text.translatable("hud.lansens_roles.count.hint", abilityKey.getBoundKeyLocalizedText());
                 context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, AddonRoles.COUNT_COLOR);
             }
             if (AddonClientSettings.prophet && prophetDeathTicks > 0 && prophetDeathMessage != null) {

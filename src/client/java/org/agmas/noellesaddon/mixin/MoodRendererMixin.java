@@ -16,38 +16,53 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(MoodRenderer.class)
 public class MoodRendererMixin {
     private static final Identifier ADDON_FLAG = NoellesAddon.id("hud/flag");
+    private static final Identifier ARSONIST_FLAG = NoellesAddon.id("hud/flag_arsonist");
 
-    private static boolean noellesaddon$isAddonRole() {
+    private static Role lansens_roles$role() {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null || client.world == null) {
-            return false;
+            return null;
         }
         GameWorldComponent game = GameWorldComponent.KEY.get(client.world);
-        Role role = game.getRole(client.player);
+        return game.getRole(client.player);
+    }
+
+    private static boolean lansens_roles$isAddonRole() {
+        Role role = lansens_roles$role();
         return role == AddonRoles.LIEUTENANT || role == AddonRoles.SOLDIER;
     }
 
+    private static Identifier lansens_roles$flag(Identifier original) {
+        if (lansens_roles$isAddonRole()) {
+            return ADDON_FLAG;
+        }
+        if (lansens_roles$role() == AddonRoles.ARSONIST) {
+            return ARSONIST_FLAG;
+        }
+        return original;
+    }
+
     @Redirect(method = "renderCivilian", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/DrawContext;drawGuiTexture(Lnet/minecraft/util/Identifier;IIII)V"))
-    private static void noellesaddon$civilianFlag(DrawContext context, Identifier texture, int x, int y, int width, int height) {
-        context.drawGuiTexture(noellesaddon$isAddonRole() ? ADDON_FLAG : texture, x, y, width, height);
+    private static void lansens_roles$civilianFlag(DrawContext context, Identifier texture, int x, int y, int width, int height) {
+        context.drawGuiTexture(lansens_roles$flag(texture), x, y, width, height);
     }
 
     @Redirect(method = "renderCivilian", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/math/MathHelper;hsvToRgb(FFF)I"))
-    private static int noellesaddon$civilianMoodColor(float hue, float saturation, float value) {
-        if (noellesaddon$isAddonRole()) {
+    private static int lansens_roles$civilianMoodColor(float hue, float saturation, float value) {
+        if (lansens_roles$isAddonRole()) {
             return AddonRoles.NEUTRAL_COLOR;
         }
         return MathHelper.hsvToRgb(hue, saturation, value);
     }
 
     @Redirect(method = "renderKiller", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/DrawContext;drawGuiTexture(Lnet/minecraft/util/Identifier;IIII)V"))
-    private static void noellesaddon$killerFlag(DrawContext context, Identifier texture, int x, int y, int width, int height) {
-        context.drawGuiTexture(noellesaddon$isAddonRole() ? ADDON_FLAG : texture, x, y, width, height);
+    private static void lansens_roles$killerFlag(DrawContext context, Identifier texture, int x, int y, int width, int height) {
+        context.drawGuiTexture(lansens_roles$flag(texture), x, y, width, height);
     }
 
     @Redirect(method = "renderKiller", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/math/MathHelper;hsvToRgb(FFF)I"))
-    private static int noellesaddon$killerMoodColor(float hue, float saturation, float value) {
-        if (noellesaddon$isAddonRole()) {
+    private static int lansens_roles$killerMoodColor(float hue, float saturation, float value) {
+        if (lansens_roles$isAddonRole()) {
             return AddonRoles.NEUTRAL_COLOR;
         }
         return MathHelper.hsvToRgb(hue, saturation, value);

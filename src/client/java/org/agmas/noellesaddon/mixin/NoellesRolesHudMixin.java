@@ -12,14 +12,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = InGameHud.class, priority = 1100)
 public class NoellesRolesHudMixin {
     @Inject(method = "partyAnimalHud", at = @At("HEAD"), cancellable = true, require = 0)
-    private void noellesaddon$hidePartyAnimalHud(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
+    private void lansens_roles$hidePartyAnimalHud(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
         if (AddonClientSettings.partyAnimal) {
             ci.cancel();
         }
     }
 
     @Inject(method = "silencerHud", at = @At("HEAD"), cancellable = true, require = 0)
-    private void noellesaddon$hideSilencerHud(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
+    private void lansens_roles$hideSilencerHud(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
         if (AddonClientSettings.silencer) {
             ci.cancel();
         }

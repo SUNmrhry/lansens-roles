@@ -30,6 +30,9 @@ public class LighterItem extends Item {
         }
         world.playSound(null, player.getX(), player.getEyeY(), player.getZ(),
                 SoundEvents.UI_BUTTON_CLICK, SoundCategory.PLAYERS, 1.0F, 1.0F);
+        for (ServerPlayerEntity other : player.getServer().getPlayerManager().getPlayerList()) {
+            other.playSoundToPlayer(SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.PLAYERS, 1.0F, 1.0F);
+        }
         AddonArsonist.ignite(player);
         return TypedActionResult.consume(stack);
     }

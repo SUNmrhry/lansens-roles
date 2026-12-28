@@ -36,6 +36,7 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
     public UUID prophetCorpseTarget;
     public int prophetCorpseTicks;
     public int athleteCooldown;
+    public UUID athleteCarried;
     public int agentCooldownReduction;
     public final List<UUID> arsonistOiled = new ArrayList<>();
     public boolean arsonistLighterTriggered;
@@ -74,6 +75,7 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         this.prophetCorpseTarget = null;
         this.prophetCorpseTicks = 0;
         this.athleteCooldown = 0;
+        this.athleteCarried = null;
         this.agentCooldownReduction = 0;
         this.arsonistOiled.clear();
         this.arsonistLighterTriggered = false;
@@ -108,6 +110,7 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         tag.putString("prophetCorpseTarget", this.prophetCorpseTarget == null ? "" : this.prophetCorpseTarget.toString());
         tag.putInt("prophetCorpseTicks", this.prophetCorpseTicks);
         tag.putInt("athleteCooldown", this.athleteCooldown);
+        tag.putString("athleteCarried", this.athleteCarried == null ? "" : this.athleteCarried.toString());
         tag.putInt("agentCooldownReduction", this.agentCooldownReduction);
         NbtList oiledList = new NbtList();
         for (UUID uuid : this.arsonistOiled) {
@@ -143,6 +146,8 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         this.prophetCorpseTarget = corpseString.isEmpty() ? null : UUID.fromString(corpseString);
         this.prophetCorpseTicks = tag.getInt("prophetCorpseTicks");
         this.athleteCooldown = tag.getInt("athleteCooldown");
+        String carriedString = tag.getString("athleteCarried");
+        this.athleteCarried = carriedString.isEmpty() ? null : UUID.fromString(carriedString);
         this.agentCooldownReduction = tag.getInt("agentCooldownReduction");
         this.arsonistOiled.clear();
         NbtList oiledList = tag.getList("arsonistOiled", NbtElement.STRING_TYPE);

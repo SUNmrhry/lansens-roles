@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(RoleNameRenderer.class)
 public class RoleNameRendererMixin {
     @Inject(method = "renderHud", at = @At("TAIL"))
-    private static void noellesaddon$renderRelationLabel(TextRenderer renderer, ClientPlayerEntity player, DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
+    private static void lansens_roles$renderRelationLabel(TextRenderer renderer, ClientPlayerEntity player, DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
         GameWorldComponent game = GameWorldComponent.KEY.get(player.getWorld());
         if (!game.isRunning()) {
             return;
@@ -47,9 +47,9 @@ public class RoleNameRendererMixin {
         Role targetRole = game.getRole(target);
         String key;
         if (viewerRole == AddonRoles.LIEUTENANT && targetRole == AddonRoles.SOLDIER) {
-            key = "hud.noellesaddon.relation.subordinate";
+            key = "hud.lansens_roles.relation.subordinate";
         } else if (viewerRole == AddonRoles.SOLDIER && targetRole == AddonRoles.LIEUTENANT) {
-            key = "hud.noellesaddon.relation.superior";
+            key = "hud.lansens_roles.relation.superior";
         } else {
             return;
         }

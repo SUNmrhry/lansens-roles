@@ -10,5 +10,5 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 @Mixin(Screen.class)
 public interface ScreenAccessor {
     @Invoker("addDrawableChild")
-    <T extends Element & Drawable & Selectable> T noellesaddon$addDrawableChild(T element);
+    <T extends Element & Drawable & Selectable> T lansens_roles$addDrawableChild(T element);
 }

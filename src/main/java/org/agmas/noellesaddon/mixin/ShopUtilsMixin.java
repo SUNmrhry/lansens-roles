@@ -15,7 +15,7 @@ import java.util.List;
 @Mixin(ShopUtils.class)
 public abstract class ShopUtilsMixin {
     @Inject(method = "getShopEntriesForPlayer", at = @At("RETURN"))
-    private static void noellesaddon$countPoisonDiscount(PlayerEntity player, CallbackInfoReturnable<List<ShopEntry>> cir) {
+    private static void lansens_roles$countPoisonDiscount(PlayerEntity player, CallbackInfoReturnable<List<ShopEntry>> cir) {
         GameWorldComponent game = GameWorldComponent.KEY.get(player.getWorld());
         if (!game.canUseKillerFeatures(player) || !AddonCount.isAnyCountAlive(game)) {
             return;

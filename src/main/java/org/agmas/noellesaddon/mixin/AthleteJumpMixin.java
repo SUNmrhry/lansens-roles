@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LivingEntity.class)
 public abstract class AthleteJumpMixin {
     @Inject(method = "tick()V", at = @At("TAIL"))
-    private void noellesaddon$athleteJump(CallbackInfo ci) {
+    private void lansens_roles$athleteJump(CallbackInfo ci) {
         if (!((Object) this instanceof PlayerEntity player)) {
             return;
         }

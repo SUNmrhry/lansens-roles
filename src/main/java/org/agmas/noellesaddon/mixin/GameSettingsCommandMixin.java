@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(GameSettingsCommand.class)
 public class GameSettingsCommandMixin {
     @Inject(method = "register", at = @At("TAIL"))
-    private static void noellesaddon$addLr(CommandDispatcher<ServerCommandSource> dispatcher, CallbackInfo ci) {
+    private static void lansens_roles$addLr(CommandDispatcher<ServerCommandSource> dispatcher, CallbackInfo ci) {
         var root = dispatcher.getRoot().getChild("wathe:gameSettings");
         if (root == null) {
             return;
@@ -36,7 +36,6 @@ public class GameSettingsCommandMixin {
                             builder.suggest("party_animal");
                             builder.suggest("silencer");
                             builder.suggest("prophet");
-                            builder.suggest("arsonist_key");
                             builder.suggest("all");
                             return builder.buildFuture();
                         })
@@ -56,7 +55,6 @@ public class GameSettingsCommandMixin {
             case "party_animal" -> settings.partyAnimal = enabled;
             case "silencer" -> settings.silencer = enabled;
             case "prophet" -> settings.prophet = enabled;
-            case "arsonist_key" -> settings.arsonistKey = enabled;
             case "all" -> {
                 settings.jester = enabled;
                 settings.pathogen = enabled;
@@ -64,16 +62,15 @@ public class GameSettingsCommandMixin {
                 settings.partyAnimal = enabled;
                 settings.silencer = enabled;
                 settings.prophet = enabled;
-                settings.arsonistKey = enabled;
             }
             default -> {
-                context.getSource().sendError(Text.translatable("commands.noellesaddon.lr.invalid", role));
+                context.getSource().sendError(Text.translatable("commands.lansens_roles.lr.invalid", role));
                 return 0;
             }
         }
         AddonNetworking.broadcastSettings(context.getSource().getWorld());
-        context.getSource().sendFeedback(() -> Text.translatable("commands.noellesaddon.lr.set", role,
-                Text.translatable(enabled ? "commands.noellesaddon.lr.enabled" : "commands.noellesaddon.lr.disabled")), true);
+        context.getSource().sendFeedback(() -> Text.translatable("commands.lansens_roles.lr.set", role,
+                Text.translatable(enabled ? "commands.lansens_roles.lr.enabled" : "commands.lansens_roles.lr.disabled")), true);
         return 1;
     }
 }

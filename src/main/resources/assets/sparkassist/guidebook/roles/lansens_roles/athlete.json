@@ -1,0 +1,75 @@
+{
+  "entries": [
+    {
+      "id": "lansens_roles:athlete",
+      "tab": "ROLE",
+      "sourceModId": "Lansen’s Roles",
+      "nameKey": "announcement.role.athlete",
+      "summaryKey": "guidebook.sparkassist.content.role.overview",
+      "pages": [
+        {
+          "blocks": [
+            {
+              "type": "quote",
+              "text": "乘客阵营 · 有心情 · 无限体力。"
+            },
+            {
+              "type": "section",
+              "text": "被动技能 · 不羁跳跃",
+              "tone": "good"
+            },
+            {
+              "type": "bullet",
+              "text": "即使在不允许跳跃的地图也能跳跃。"
+            },
+            {
+              "type": "section",
+              "text": "被动技能 · 任务奖励",
+              "tone": "money"
+            },
+            {
+              "type": "bullet",
+              "text": "每完成一个任务获得 50 金币。"
+            },
+            {
+              "type": "section",
+              "text": "主动技能 · 扛人",
+              "tone": "info"
+            },
+            {
+              "type": "bullet",
+              "text": "技能开局冷却 60 秒。对准 3 格内的一名玩家按下技能键（默认 G），使其坐在你的头上随你一起移动。"
+            },
+            {
+              "type": "bullet",
+              "text": "再次按下技能键，或期间你/目标任一方死亡后放下，进入 90 秒冷却。"
+            },
+            {
+              "type": "bullet",
+              "text": "没有合法目标时会提示并进入 15 秒冷却。"
+            },
+            {
+              "type": "section",
+              "text": "商店",
+              "tone": "item"
+            },
+            {
+              "type": "bullet",
+              "text": "运动补给：售价 150 金币，购买后获得 10 秒速度 III、无碰撞与跳跃提升 II，无购买冷却。"
+            },
+            {
+              "type": "bullet",
+              "text": "右下角会显示当前技能状态与冷却。"
+            }
+          ]
+        }
+      ],
+      "ownerRoleIds": [],
+      "requiredModIds": [
+        "lansens_roles"
+      ],
+      "color": "#F0A030",
+      "order": 102
+    }
+  ]
+}

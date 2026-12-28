@@ -13,7 +13,9 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
 import net.minecraft.item.tooltip.TooltipType;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.ActionResult;
@@ -60,6 +62,9 @@ public class MilitaryLockpickItem extends Item implements AdventureUsable {
                     neighbor.jam();
                 }
                 stack.decrement(1);
+                if (player instanceof ServerPlayerEntity serverPlayer) {
+                    serverPlayer.playSoundToPlayer(SoundEvents.BLOCK_ANVIL_DESTROY, SoundCategory.PLAYERS, 1.0F, 1.0F);
+                }
                 if (!player.isCreative()) {
                     player.getItemCooldownManager().set(this, GameConstants.ITEM_COOLDOWNS.get(WatheItems.LOCKPICK));
                 }
@@ -75,6 +80,9 @@ public class MilitaryLockpickItem extends Item implements AdventureUsable {
             SmallDoorBlock.toggleDoor(state, world, entity, lowerPos);
             if (uses == 1) {
                 stack.decrement(1);
+                if (player instanceof ServerPlayerEntity serverPlayer) {
+                    serverPlayer.playSoundToPlayer(SoundEvents.BLOCK_ANVIL_DESTROY, SoundCategory.PLAYERS, 1.0F, 1.0F);
+                }
             } else {
                 stack.set(AddonComponents.LOCKPICK_USES, uses - 1);
             }
@@ -86,6 +94,6 @@ public class MilitaryLockpickItem extends Item implements AdventureUsable {
     @Override
     public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType type) {
         int uses = stack.getOrDefault(AddonComponents.LOCKPICK_USES, 3);
-        tooltip.add(Text.translatable("item.noellesaddon.military_lockpick.tooltip", uses).formatted(Formatting.GRAY));
+        tooltip.add(Text.translatable("item.lansens_roles.military_lockpick.tooltip", uses).formatted(Formatting.GRAY));
     }
 }

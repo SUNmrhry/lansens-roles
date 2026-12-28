@@ -1,0 +1,66 @@
+{
+  "entries": [
+    {
+      "id": "lansens_roles:agent",
+      "tab": "ROLE",
+      "sourceModId": "Lansen’s Roles",
+      "nameKey": "announcement.role.agent",
+      "summaryKey": "guidebook.sparkassist.content.role.overview",
+      "pages": [
+        {
+          "blocks": [
+            {
+              "type": "quote",
+              "text": "杀手阵营 · 假心情 · 无限体力。"
+            },
+            {
+              "type": "section",
+              "text": "被动技能 · 经验丰富",
+              "tone": "danger"
+            },
+            {
+              "type": "bullet",
+              "text": "每当你用军用刀击杀一名角色后，你本局游戏的物品栏物品冷却与商店购买冷却全部减少 ceil(300/(开局人数+3))%（向上取整，最多累计叠加至 100%），并获得被击杀者生前相同比例的金币（向上取整）。"
+            },
+            {
+              "type": "bullet",
+              "text": "示例比例：6 人局 34%，9 人局 25%，12 人局 20%，15 人局 17%，20 人局 14%。"
+            },
+            {
+              "type": "section",
+              "text": "军用刀",
+              "tone": "item"
+            },
+            {
+              "type": "bullet",
+              "text": "军队内的制式刀，特工的商店内以 80 金币出售（无购买次数限制），代替商店中的原版刀。"
+            },
+            {
+              "type": "bullet",
+              "text": "右键消耗 3 点次数击杀；左键消耗 1 点次数击退目标。总次数 6 点，次数耗尽后销毁。"
+            },
+            {
+              "type": "bullet",
+              "text": "在手上的位置与模型、开局冷却、使用冷却和使用方式均与原版刀相同。"
+            },
+            {
+              "type": "section",
+              "text": "Lansen’s Roles 说明",
+              "tone": "item"
+            },
+            {
+              "type": "bullet",
+              "text": "以上内容仅在安装 Lansen’s Roles 时生效。"
+            }
+          ]
+        }
+      ],
+      "ownerRoleIds": [],
+      "requiredModIds": [
+        "lansens_roles"
+      ],
+      "color": "#C0392B",
+      "order": 300
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "noellesaddon",
+  "id": "lansens_roles",
   "version": "${version}",
   "name": "Lansen’s Roles",
   "description": "An addon branch mod made by Renatus_un for the Spark Express modpack, adding or optimising some roles and features.",
@@ -11,7 +11,7 @@
     "DeepSeek Harness"
   ],
   "license": "LGPL-3.0-or-later",
-  "icon": "assets/noellesaddon/icon.png",
+  "icon": "assets/lansens_roles/icon.png",
   "homepage": "https://github.com/SUNmrhry/lansens-roles",
   "sources": "https://github.com/SUNmrhry/lansens-roles",
   "environment": "*",
@@ -30,12 +30,12 @@
     ]
   },
   "mixins": [
-    "noellesaddon.mixins.json"
+    "lansens_roles.mixins.json"
   ],
   "custom": {
     "cardinal-components": [
-      "noellesaddon:ability_state",
-      "noellesaddon:settings"
+      "lansens_roles:ability_state",
+      "lansens_roles:settings"
     ]
   },
   "depends": {

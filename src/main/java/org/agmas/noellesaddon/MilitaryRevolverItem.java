@@ -27,6 +27,6 @@ public class MilitaryRevolverItem extends Item {
 
     @Override
     public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType type) {
-        tooltip.add(Text.translatable("item.noellesaddon.military_revolver.tooltip").formatted(Formatting.GRAY));
+        tooltip.add(Text.translatable("item.lansens_roles.military_revolver.tooltip").formatted(Formatting.GRAY));
     }
 }

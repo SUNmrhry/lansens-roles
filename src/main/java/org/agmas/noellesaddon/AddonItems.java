@@ -10,7 +10,6 @@ public final class AddonItems {
     public static final int MILITARY_REVOLVER_COOLDOWN = 10 * 20;
     public static final int MILITARY_REVOLVER_INITIAL_COOLDOWN = 45 * 20;
     public static final int MILITARY_KNIFE_INITIAL_USES = 6;
-    public static final int NEUTRAL_KEY_COOLDOWN = 10 * 20;
 
     public static final Item MILITARY_REVOLVER = Registry.register(
             Registries.ITEM,
@@ -54,17 +53,10 @@ public final class AddonItems {
             new LighterItem(new Item.Settings().maxCount(1))
     );
 
-    public static final Item NEUTRAL_KEY = Registry.register(
-            Registries.ITEM,
-            NoellesAddon.id("neutral_key"),
-            new NeutralKeyItem(new Item.Settings().maxCount(1))
-    );
-
     public static void register() {
         GameConstants.ITEM_COOLDOWNS.put(MILITARY_REVOLVER, MILITARY_REVOLVER_COOLDOWN);
         GameConstants.ITEM_COOLDOWNS.put(FAKE_REVOLVER, MILITARY_REVOLVER_COOLDOWN);
         GameConstants.ITEM_COOLDOWNS.put(MILITARY_KNIFE, GameConstants.ITEM_COOLDOWNS.get(WatheItems.KNIFE));
         GameConstants.ITEM_COOLDOWNS.put(OIL_BARREL, AddonArsonist.OIL_BARREL_COOLDOWN);
-        GameConstants.ITEM_COOLDOWNS.put(NEUTRAL_KEY, NEUTRAL_KEY_COOLDOWN);
     }
 }

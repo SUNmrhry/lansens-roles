@@ -1,0 +1,33 @@
+{
+  "required": true,
+  "package": "org.agmas.noellesaddon.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AthleteJumpMixin",
+    "GameSettingsCommandMixin",
+    "ItemCooldownEntryAccessor",
+    "ItemCooldownManagerAccessor",
+    "ItemCooldownManagerMixin",
+    "LivingEntityMixin",
+    "NoellesRolesPacketMixin",
+    "PlayerShopComponentAccessor",
+    "ServerItemCooldownManagerAccessor",
+    "ServerPlayerInteractionManagerMixin",
+    "ShopUtilsMixin",
+    "WitchSkillUseMixin"
+  ],
+  "client": [
+    "AbilityTargetScreenMixin",
+    "AbstractClientPlayerEntityMixin",
+    "EntityRenderDispatcherMixin",
+    "MoodRendererMixin",
+    "MoodTaskRendererMixin",
+    "NoellesRolesHudMixin",
+    "RoleNameRendererMixin",
+    "ScreenAccessor",
+    "SparkWitchHudMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -42,19 +42,21 @@ public final class AddonNetworking {
         PayloadTypeRegistry.playS2C().register(AbilitySuccessS2CPayload.ID, AbilitySuccessS2CPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(ProphetDeathS2CPayload.ID, ProphetDeathS2CPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(EdictS2CPayload.ID, EdictS2CPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(ArsonistCountdownS2CPayload.ID, ArsonistCountdownS2CPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(CenterMessageS2CPayload.ID, CenterMessageS2CPayload.CODEC);
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> sendSettings(handler.player));
     }
 
     public static void sendSettings(ServerPlayerEntity player) {
         AddonWorldSettings settings = AddonWorldSettings.KEY.get(player.getWorld());
-        ServerPlayNetworking.send(player, new WorldSettingsS2CPayload(settings.jester, settings.pathogen, settings.attendant, settings.partyAnimal, settings.silencer, settings.prophet, settings.arsonistKey));
+        ServerPlayNetworking.send(player, new WorldSettingsS2CPayload(settings.jester, settings.pathogen, settings.attendant, settings.partyAnimal, settings.silencer, settings.prophet));
     }
 
     public static void broadcastSettings(World world) {
         if (world instanceof ServerWorld serverWorld) {
             AddonWorldSettings settings = AddonWorldSettings.KEY.get(serverWorld);
-            WorldSettingsS2CPayload payload = new WorldSettingsS2CPayload(settings.jester, settings.pathogen, settings.attendant, settings.partyAnimal, settings.silencer, settings.prophet, settings.arsonistKey);
+            WorldSettingsS2CPayload payload = new WorldSettingsS2CPayload(settings.jester, settings.pathogen, settings.attendant, settings.partyAnimal, settings.silencer, settings.prophet);
             for (ServerPlayerEntity player : serverWorld.getPlayers()) {
                 ServerPlayNetworking.send(player, payload);
             }

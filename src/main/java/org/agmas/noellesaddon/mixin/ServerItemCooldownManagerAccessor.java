@@ -8,5 +8,5 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(ServerItemCooldownManager.class)
 public interface ServerItemCooldownManagerAccessor {
     @Accessor("player")
-    ServerPlayerEntity noellesaddon$getPlayer();
+    ServerPlayerEntity lansens_roles$getPlayer();
 }

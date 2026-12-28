@@ -1,0 +1,92 @@
+{
+  "entries": [
+    {
+      "id": "noellesroles:party_animal",
+      "tab": "ROLE",
+      "sourceModId": "noellesroles",
+      "nameKey": "announcement.role.party_animal",
+      "summaryKey": "guidebook.sparkassist.content.role.overview",
+      "pages": [
+        {
+          "blocks": [
+            {
+              "type": "quote",
+              "text": "派对开始！"
+            },
+            {
+              "type": "section",
+              "text": "氦气嗨",
+              "tone": "danger"
+            },
+            {
+              "type": "bullet",
+              "text": "打开背包界面，点击任意其他存活玩家的头像框，即可对其释放变声。"
+            },
+            {
+              "type": "bullet",
+              "text": "也可以点击自己的头像框对自己释放变声，按原有为自己变声的机制生效，不获得金币。"
+            },
+            {
+              "type": "bullet",
+              "text": "变声持续 7 分 30 秒，共 3 级；各级音调倍率依次为 1.35、1.55、1.75。"
+            },
+            {
+              "type": "bullet",
+              "text": "每次释放后冷却 40 秒；不能连续对同一名目标释放，必须先选择其他目标。"
+            },
+            {
+              "type": "bullet",
+              "text": "成功释放后右下角会显示「成功对[玩家名]变声！」。"
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "section",
+              "text": "金币奖励",
+              "tone": "money"
+            },
+            {
+              "type": "bullet",
+              "text": "首次让同一目标达到 1、2、3 级时，分别获得 50、75、100 金币；每名目标的每个等级每局只奖励一次。"
+            },
+            {
+              "type": "bullet",
+              "text": "对杀手阵营或卧底释放不会获得金币。"
+            },
+            {
+              "type": "section",
+              "text": "派对狂欢",
+              "tone": "good"
+            },
+            {
+              "type": "bullet",
+              "text": "每当局内有一名角色第三次变声时，全场播放烟花爆炸音效。"
+            },
+            {
+              "type": "bullet",
+              "text": "同时减少你的背包物品冷却与商店购买冷却，最多 40 秒。"
+            },
+            {
+              "type": "section",
+              "text": "Lansen’s Roles 说明",
+              "tone": "item"
+            },
+            {
+              "type": "bullet",
+              "text": "以上内容仅在安装 Lansen’s Roles 时生效，可用指令 /wathe:gameSettings set lr party_animal false 恢复原机制。"
+            }
+          ]
+        }
+      ],
+      "ownerRoleIds": [],
+      "requiredModIds": [
+        "noellesroles",
+        "lansens_roles"
+      ],
+      "color": "#FF5AC8",
+      "order": 301
+    }
+  ]
+}

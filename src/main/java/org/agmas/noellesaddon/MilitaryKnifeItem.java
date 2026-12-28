@@ -14,6 +14,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
@@ -35,10 +37,13 @@ public class MilitaryKnifeItem extends Item {
         return stack.getOrDefault(AddonComponents.KNIFE_USES, AddonItems.MILITARY_KNIFE_INITIAL_USES);
     }
 
-    public static void consumeUses(ItemStack stack, int amount) {
+    public static void consumeUses(ItemStack stack, int amount, PlayerEntity player) {
         int left = getUses(stack) - amount;
         if (left <= 0) {
             stack.decrement(1);
+            if (player instanceof ServerPlayerEntity serverPlayer) {
+                serverPlayer.playSoundToPlayer(SoundEvents.BLOCK_ANVIL_DESTROY, SoundCategory.PLAYERS, 1.0F, 1.0F);
+            }
         } else {
             stack.set(AddonComponents.KNIFE_USES, left);
         }
@@ -92,7 +97,7 @@ public class MilitaryKnifeItem extends Item {
         GameFunctions.killPlayer(target, true, player, GameConstants.DeathReasons.KNIFE);
         target.playSound(WatheSounds.ITEM_KNIFE_STAB, 1.0F, 1.0F);
         player.swingHand(Hand.MAIN_HAND);
-        consumeUses(stack, STAB_COST);
+        consumeUses(stack, STAB_COST, player);
         if (!player.isCreative() && game.getGameMode() != WatheGameModes.LOOSE_ENDS) {
             int totalPlayers = player.getServerWorld().getPlayers().size();
             int killerCount = game.getAllKillerTeamPlayers().size();
@@ -107,6 +112,6 @@ public class MilitaryKnifeItem extends Item {
 
     @Override
     public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType type) {
-        tooltip.add(Text.translatable("item.noellesaddon.military_knife.tooltip", getUses(stack)).formatted(Formatting.GRAY));
+        tooltip.add(Text.translatable("item.lansens_roles.military_knife.tooltip", getUses(stack)).formatted(Formatting.GRAY));
     }
 }

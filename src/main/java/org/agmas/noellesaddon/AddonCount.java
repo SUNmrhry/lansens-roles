@@ -98,8 +98,14 @@ public final class AddonCount {
                 continue;
             }
             PlayerShopComponent.KEY.get(player).addToBalance(50);
-            player.sendMessage(Text.translatable("hud.noellesaddon.count.poison_bonus").formatted(Formatting.GOLD), true);
+            player.sendMessage(Text.translatable("hud.lansens_roles.count.poison_bonus").formatted(Formatting.GOLD), true);
         }
+    }
+
+    public static void clear(ServerWorld world) {
+        AddonWorldSettings settings = AddonWorldSettings.KEY.get(world);
+        settings.edictTicks = 0;
+        broadcastEdict(world);
     }
 
     private static void broadcastEdict(ServerWorld world) {

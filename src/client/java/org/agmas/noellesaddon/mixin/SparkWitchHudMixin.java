@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets = "dev.caecorthus.sparkwitch.client.hud.WitchSkillHudRenderer")
 public class SparkWitchHudMixin {
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
-    private static void noellesaddon$hideProphetHud(DrawContext context, ClientPlayerEntity player, CallbackInfo ci) {
+    private static void lansens_roles$hideProphetHud(DrawContext context, ClientPlayerEntity player, CallbackInfo ci) {
         if (AddonProphet.isProphet(player) && AddonClientSettings.prophet) {
             ci.cancel();
         }

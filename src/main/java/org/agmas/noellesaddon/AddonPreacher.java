@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public final class AddonPreacher {
-    public static final Identifier ROLE_ID = Identifier.of("noellesaddon", "preacher");
+    public static final Identifier ROLE_ID = Identifier.of("lansens_roles", "preacher");
     public static final int CHANNEL_TICKS = 100;
     public static final int INITIAL_COOLDOWN = 60 * 20;
     public static final int SUCCESS_COOLDOWN = 150 * 20;

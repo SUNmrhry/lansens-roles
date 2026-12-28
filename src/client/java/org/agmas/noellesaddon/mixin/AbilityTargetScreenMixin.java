@@ -28,7 +28,7 @@ public abstract class AbilityTargetScreenMixin {
     public ClientPlayerEntity player;
 
     @Inject(method = "init()V", at = @At("TAIL"))
-    private void noellesaddon$addAbilityTargets(CallbackInfo ci) {
+    private void lansens_roles$addAbilityTargets(CallbackInfo ci) {
         PlayerEntity self = this.player;
         boolean silencer = NoellesRolesCompat.isSilencer(self) && AddonClientSettings.silencer;
         boolean partyAnimal = NoellesRolesCompat.isPartyAnimal(self) && AddonClientSettings.partyAnimal;
@@ -65,7 +65,7 @@ public abstract class AbilityTargetScreenMixin {
             }
             int x = calculateGridX(screen.width, total, i);
             int y = calculateGridY(screen.height, total, i);
-            accessor.noellesaddon$addDrawableChild(new AbilityTargetWidget(x, y, uuid, Text.literal(entry.getProfile().getName())));
+            accessor.lansens_roles$addDrawableChild(new AbilityTargetWidget(x, y, uuid, Text.literal(entry.getProfile().getName())));
         }
     }
 

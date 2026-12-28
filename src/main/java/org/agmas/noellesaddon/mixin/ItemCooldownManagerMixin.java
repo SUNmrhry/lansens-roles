@@ -11,12 +11,12 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 @Mixin(ItemCooldownManager.class)
 public class ItemCooldownManagerMixin {
     @ModifyVariable(method = "set", at = @At("HEAD"), argsOnly = true, index = 2)
-    private int noellesaddon$reduceAgentCooldown(int duration) {
+    private int lansens_roles$reduceAgentCooldown(int duration) {
         if (duration <= 0 || AddonAgent.isRecalculating()) {
             return duration;
         }
         if ((Object) this instanceof ServerItemCooldownManager server) {
-            ServerPlayerEntity player = ((ServerItemCooldownManagerAccessor) server).noellesaddon$getPlayer();
+            ServerPlayerEntity player = ((ServerItemCooldownManagerAccessor) server).lansens_roles$getPlayer();
             if (AddonAgent.isAgent(player)) {
                 return AddonAgent.reduceDuration(player, duration);
             }

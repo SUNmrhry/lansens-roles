@@ -4,15 +4,20 @@ import dev.doctor4t.wathe.cca.GameRoundEndComponent;
 import dev.doctor4t.wathe.cca.GameWorldComponent;
 import dev.doctor4t.wathe.game.GameConstants;
 import dev.doctor4t.wathe.game.GameFunctions;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.CustomModelDataComponent;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.network.packet.s2c.play.SubtitleS2CPacket;
+import net.minecraft.network.packet.s2c.play.TitleFadeS2CPacket;
+import net.minecraft.network.packet.s2c.play.TitleS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,7 +26,8 @@ import java.util.UUID;
 public final class AddonArsonist {
     public static final int OIL_BARREL_INITIAL_COOLDOWN = 60 * 20;
     public static final int OIL_BARREL_COOLDOWN = 20 * 20;
-    public static final int LIGHTER_CHARGE_TICKS = 30 * 20;
+    public static final int LIGHTER_WAIT_TICKS = 5 * 20;
+    public static final int LIGHTER_COUNTDOWN_TICKS = 80 * 20;
     public static final int HIGHLIGHT_COLOR = 0xFFA500;
 
     private AddonArsonist() {
@@ -38,31 +44,44 @@ public final class AddonArsonist {
         lighter.set(DataComponentTypes.CUSTOM_MODEL_DATA, new CustomModelDataComponent(1));
         player.giveItemStack(lighter);
         player.getItemCooldownManager().set(AddonItems.OIL_BARREL, OIL_BARREL_INITIAL_COOLDOWN);
-        if (AddonWorldSettings.KEY.get(player.getWorld()).arsonistKey) {
-            player.giveItemStack(new ItemStack(AddonItems.NEUTRAL_KEY));
-        }
     }
 
     public static void tick(MinecraftServer server) {
+        for (ServerWorld world : server.getWorlds()) {
+            AddonWorldSettings settings = AddonWorldSettings.KEY.get(world);
+            if (settings.arsonistCountdownTicks <= 0) {
+                continue;
+            }
+            ServerPlayerEntity arsonist = findAliveArsonist(world.getPlayers());
+            if (arsonist == null) {
+                clearCountdown(world);
+                continue;
+            }
+            settings.arsonistCountdownTicks--;
+            if (settings.arsonistCountdownTicks == 0) {
+                broadcastCountdown(world);
+                AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(arsonist);
+                state.arsonistLighterReady = true;
+                state.sync();
+                clearDarkFilter(arsonist);
+                arsonist.playSoundToPlayer(SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 1.0F, 1.0F);
+            }
+        }
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-            if (!isArsonist(player)) {
+            if (!isArsonist(player) || !GameFunctions.isPlayerPlayingAndAlive(player)) {
                 continue;
             }
             AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(player);
             if (state.arsonistLighterReady) {
                 continue;
             }
-            if (state.arsonistLighterChargeTicks > 0) {
-                state.arsonistLighterChargeTicks--;
-                if (state.arsonistLighterChargeTicks == 0) {
-                    state.arsonistLighterReady = true;
-                    state.sync();
-                    clearDarkFilter(player);
-                    player.playSoundToPlayer(SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 1.0F, 1.0F);
+            if (state.arsonistLighterTriggered) {
+                if (state.arsonistLighterChargeTicks > 0) {
+                    state.arsonistLighterChargeTicks--;
+                    if (state.arsonistLighterChargeTicks == 0) {
+                        startCountdown(player.getServerWorld());
+                    }
                 }
-                continue;
-            }
-            if (state.arsonistLighterTriggered || !GameFunctions.isPlayerPlayingAndAlive(player)) {
                 continue;
             }
             int alive = 0;
@@ -77,9 +96,45 @@ public final class AddonArsonist {
             }
             if (alive > 0 && oiled * 6 >= alive * 5) {
                 state.arsonistLighterTriggered = true;
-                state.arsonistLighterChargeTicks = LIGHTER_CHARGE_TICKS;
+                state.arsonistLighterChargeTicks = LIGHTER_WAIT_TICKS;
                 state.sync();
             }
+        }
+    }
+
+    private static ServerPlayerEntity findAliveArsonist(List<ServerPlayerEntity> players) {
+        for (ServerPlayerEntity player : players) {
+            if (isArsonist(player) && GameFunctions.isPlayerPlayingAndAlive(player)) {
+                return player;
+            }
+        }
+        return null;
+    }
+
+    private static void startCountdown(ServerWorld world) {
+        AddonWorldSettings settings = AddonWorldSettings.KEY.get(world);
+        settings.arsonistCountdownTicks = LIGHTER_COUNTDOWN_TICKS;
+        broadcastCountdown(world);
+        for (ServerPlayerEntity player : world.getPlayers()) {
+            player.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 100, 20));
+            player.networkHandler.sendPacket(new TitleS2CPacket(
+                    Text.translatable("hud.lansens_roles.arsonist.alert.title").withColor(AddonRoles.ARSONIST_COLOR)));
+            player.networkHandler.sendPacket(new SubtitleS2CPacket(
+                    Text.translatable("hud.lansens_roles.arsonist.alert.subtitle").withColor(0xFFFFFF)));
+            player.playSoundToPlayer(AddonSounds.ARSONIST_MOONLIGHT, SoundCategory.MASTER, 1.0F, 1.0F);
+        }
+    }
+
+    public static void clearCountdown(ServerWorld world) {
+        AddonWorldSettings settings = AddonWorldSettings.KEY.get(world);
+        settings.arsonistCountdownTicks = 0;
+        broadcastCountdown(world);
+    }
+
+    private static void broadcastCountdown(ServerWorld world) {
+        ArsonistCountdownS2CPayload payload = new ArsonistCountdownS2CPayload(AddonWorldSettings.KEY.get(world).arsonistCountdownTicks);
+        for (ServerPlayerEntity player : world.getPlayers()) {
+            ServerPlayNetworking.send(player, payload);
         }
     }
 

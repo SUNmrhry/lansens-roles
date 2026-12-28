@@ -12,13 +12,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AbstractClientPlayerEntity.class)
 public abstract class AbstractClientPlayerEntityMixin {
-    private static final Identifier BLACK_SKIN = NoellesAddon.id("textures/entity/black_skin.png");
+    private static final Identifier EDICT_WIDE = NoellesAddon.id("textures/entity/edict_wide.png");
+    private static final Identifier EDICT_SLIM = NoellesAddon.id("textures/entity/edict_slim.png");
 
     @Inject(method = "getSkinTextures", at = @At("RETURN"), cancellable = true)
-    private void noellesaddon$blackSkin(CallbackInfoReturnable<SkinTextures> cir) {
+    private void lansens_roles$edictSkin(CallbackInfoReturnable<SkinTextures> cir) {
         if (AddonClientSettings.edictTicks > 0) {
             SkinTextures old = cir.getReturnValue();
-            cir.setReturnValue(new SkinTextures(BLACK_SKIN, old.textureUrl(), old.capeTexture(), old.elytraTexture(), old.model(), old.secure()));
+            Identifier texture = old.model() == SkinTextures.Model.SLIM ? EDICT_SLIM : EDICT_WIDE;
+            cir.setReturnValue(new SkinTextures(texture, old.textureUrl(), old.capeTexture(), old.elytraTexture(), old.model(), old.secure()));
         }
     }
 }

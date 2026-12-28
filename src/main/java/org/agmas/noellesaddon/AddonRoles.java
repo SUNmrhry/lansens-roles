@@ -70,7 +70,7 @@ public final class AddonRoles {
             ARSONIST_COLOR,
             false,
             false,
-            Role.MoodType.FAKE,
+            Role.MoodType.REAL,
             -1,
             false
     ));

@@ -7,7 +7,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
 public class AttendantInspectScreen extends Screen {
-    private static final Identifier TEXTURE = Identifier.of("noellesaddon", "textures/gui/ticket_inspect.png");
+    private static final Identifier TEXTURE = Identifier.of("lansens_roles", "textures/gui/ticket_inspect.png");
     private final ItemStack stack;
 
     public AttendantInspectScreen(ItemStack stack) {

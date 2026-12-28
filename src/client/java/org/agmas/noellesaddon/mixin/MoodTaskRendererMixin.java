@@ -17,7 +17,7 @@ public abstract class MoodTaskRendererMixin {
     @Shadow public Text text;
 
     @Inject(method = "tick", at = @At("RETURN"))
-    private void noellesaddon$taskText(PlayerMoodComponent.TrainTask present, float delta, boolean isFakeMood, CallbackInfoReturnable<Boolean> cir) {
+    private void lansens_roles$taskText(PlayerMoodComponent.TrainTask present, float delta, boolean isFakeMood, CallbackInfoReturnable<Boolean> cir) {
         if (present == null) {
             return;
         }
@@ -29,7 +29,7 @@ public abstract class MoodTaskRendererMixin {
         if (role == AddonRoles.LIEUTENANT) {
             this.text = Text.translatable("task.fake").append(Text.translatable("task." + present.getName()));
         } else if (role == AddonRoles.SOLDIER) {
-            this.text = Text.translatable("task.noellesaddon.soldier").append(Text.translatable("task." + present.getName()));
+            this.text = Text.translatable("task.lansens_roles.soldier").append(Text.translatable("task." + present.getName()));
         }
     }
 }

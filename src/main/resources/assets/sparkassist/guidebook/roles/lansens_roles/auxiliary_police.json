@@ -1,0 +1,53 @@
+{
+  "entries": [
+    {
+      "id": "lansens_roles:auxiliary_police",
+      "tab": "ROLE",
+      "sourceModId": "Lansen’s Roles",
+      "nameKey": "announcement.role.auxiliary_police",
+      "summaryKey": "guidebook.sparkassist.content.role.overview",
+      "pages": [
+        {
+          "blocks": [
+            {
+              "type": "quote",
+              "text": "乘客阵营 · 正常心情 · 正常体力。"
+            },
+            {
+              "type": "section",
+              "text": "被动技能",
+              "tone": "good"
+            },
+            {
+              "type": "bullet",
+              "text": "转职时或场上有角色死亡时判定：若场上义警已经死亡，你获得一把左轮手枪。"
+            },
+            {
+              "type": "section",
+              "text": "主动技能 · 备用弹夹",
+              "tone": "info"
+            },
+            {
+              "type": "bullet",
+              "text": "开局冷却 90 秒；使用技能后冷却 15 秒，此后每使用一次本技能冷却增加 15 秒。"
+            },
+            {
+              "type": "bullet",
+              "text": "对准 3 格内的一名玩家使用，令其背包中的左轮手枪冷却清零；没有合法目标时改为对自己使用。"
+            },
+            {
+              "type": "bullet",
+              "text": "若没有合法目标，或你与目标背包内都没有左轮手枪，则提示“无可发动目标”，冷却固定为 30 秒。"
+            }
+          ]
+        }
+      ],
+      "ownerRoleIds": [],
+      "requiredModIds": [
+        "lansens_roles"
+      ],
+      "color": "#3A7BD5",
+      "order": 104
+    }
+  ]
+}

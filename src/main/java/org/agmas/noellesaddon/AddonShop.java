@@ -4,13 +4,19 @@ import dev.doctor4t.wathe.api.event.BuildShopEntries;
 import dev.doctor4t.wathe.api.event.CanSeeMoney;
 import dev.doctor4t.wathe.cca.GameWorldComponent;
 import dev.doctor4t.wathe.util.ShopEntry;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.text.Text;
+import org.agmas.noellesroles.ModEffects;
 
 public final class AddonShop {
     public static void register() {
         BuildShopEntries.EVENT.register((player, context) -> {
             GameWorldComponent game = GameWorldComponent.KEY.get(player.getWorld());
-            if (AddonRoles.usesLieutenantShop(game, player)) {
+            if (AddonRoles.usesLieutenantShop(game, player) || game.isRole(player, AddonRoles.ARSONIST)) {
                 context.addEntry(new ShopEntry(new ItemStack(AddonItems.MILITARY_LOCKPICK), 75, ShopEntry.Type.TOOL));
             }
             if (AddonAgent.isAgent(player)) {
@@ -20,6 +26,18 @@ public final class AddonShop {
                         break;
                     }
                 }
+            }
+            if (game.isRole(player, AddonRoles.ATHLETE)) {
+                ItemStack display = new ItemStack(Items.SUGAR);
+                display.set(DataComponentTypes.CUSTOM_NAME, Text.translatable("item.lansens_roles.athlete_buff"));
+                context.addEntry(new ShopEntry.Builder("athlete_buff", display, 150, ShopEntry.Type.TOOL)
+                        .onBuy(p -> {
+                            p.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, AddonAthlete.BUFF_TICKS, 2));
+                            p.addStatusEffect(new StatusEffectInstance(ModEffects.NO_COLLISION, AddonAthlete.BUFF_TICKS, 0, false, false, true));
+                            p.addStatusEffect(new StatusEffectInstance(StatusEffects.JUMP_BOOST, AddonAthlete.BUFF_TICKS, 1));
+                            return true;
+                        })
+                        .build());
             }
         });
         CanSeeMoney.EVENT.register(player -> {

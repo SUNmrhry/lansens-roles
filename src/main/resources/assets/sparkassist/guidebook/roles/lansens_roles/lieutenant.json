@@ -1,0 +1,94 @@
+{
+  "entries": [
+    {
+      "id": "lansens_roles:lieutenant",
+      "tab": "ROLE",
+      "sourceModId": "Lansen’s Roles",
+      "nameKey": "announcement.role.lieutenant",
+      "summaryKey": "guidebook.sparkassist.content.role.overview",
+      "pages": [
+        {
+          "blocks": [
+            {
+              "type": "quote",
+              "text": "中立阵营 · 假心情 · 体力无限。你是少尉，提拔士兵，清除所有不稳定因素。"
+            },
+            {
+              "type": "section",
+              "text": "登场物品",
+              "tone": "item"
+            },
+            {
+              "type": "bullet",
+              "text": "军用左轮手枪：开局自带，开局冷却 45 秒，再次开火冷却 10 秒。右键开火，击杀好人阵营玩家时不会掉落。"
+            },
+            {
+              "type": "section",
+              "text": "主动技能 · 提拔"
+            },
+            {
+              "type": "bullet",
+              "text": "按下技能键（默认 G）切换开/关。"
+            },
+            {
+              "type": "bullet",
+              "text": "开启状态下击杀一名角色：取消此次死亡，该角色原地复活并变更为士兵，其可掉落物品正常掉落。"
+            },
+            {
+              "type": "bullet",
+              "text": "使用后本局游戏内永久不可再用，右下角显示「技能次数耗尽」。"
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "type": "section",
+              "text": "被动技能"
+            },
+            {
+              "type": "bullet",
+              "text": "击杀一名角色获得 50 金币。"
+            },
+            {
+              "type": "bullet",
+              "text": "每 10 秒获得 5 金币。"
+            },
+            {
+              "type": "bullet",
+              "text": "本能透视：按住本能键可看到全场所有角色，其中士兵用单独蓝色边框标出。"
+            },
+            {
+              "type": "bullet",
+              "text": "准星对准士兵时，其玩家 ID 下方会显示「下属」；士兵看向你时会看到「上司」。"
+            },
+            {
+              "type": "section",
+              "text": "商店",
+              "tone": "money"
+            },
+            {
+              "type": "bullet",
+              "text": "军用开锁器：75 金币，最大使用次数 3 次；右键门消耗 1 次次数开门；未消耗过次数时可蹲下 + 右键锁门，消耗全部 3 次次数；次数用尽后物品销毁，锁门冷却与开锁器相同。"
+            },
+            {
+              "type": "section",
+              "text": "胜利条件",
+              "tone": "good"
+            },
+            {
+              "type": "bullet",
+              "text": "场上存活角色仅包含少尉和/或士兵时，少尉阵营获胜：「少尉和下属清除了所有不稳定因素」。"
+            }
+          ]
+        }
+      ],
+      "ownerRoleIds": [],
+      "requiredModIds": [
+        "lansens_roles"
+      ],
+      "color": "#4B6E4B",
+      "order": 200
+    }
+  ]
+}

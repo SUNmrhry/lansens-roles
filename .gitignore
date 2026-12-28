@@ -9,3 +9,4 @@ libs/*
 .idea/
 *.iml
 vscode/
+.tools/

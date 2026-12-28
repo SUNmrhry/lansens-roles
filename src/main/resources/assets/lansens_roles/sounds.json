@@ -1,0 +1,10 @@
+{
+  "arsonist_moonlight": {
+    "sounds": [
+      {
+        "name": "lansens_roles:arsonist_moonlight",
+        "stream": true
+      }
+    ]
+  }
+}

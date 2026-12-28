@@ -158,7 +158,7 @@ public final class AddonProphet {
             String killerKey;
             int killerColor;
             if (killerRole == null) {
-                killerKey = "hud.noellesaddon.unknown_killer";
+                killerKey = "hud.lansens_roles.unknown_killer";
                 killerColor = 0xAAAAAA;
             } else {
                 killerKey = "announcement.role." + killerRole.identifier().getPath().toLowerCase();

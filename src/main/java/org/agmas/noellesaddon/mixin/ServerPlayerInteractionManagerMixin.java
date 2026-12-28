@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(ServerPlayerInteractionManager.class)
 public class ServerPlayerInteractionManagerMixin {
     @Redirect(method = "interactBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/player/ItemCooldownManager;isCoolingDown(Lnet/minecraft/item/Item;)Z"))
-    private boolean noellesaddon$allowOpeningDuringCooldown(ItemCooldownManager manager, Item item) {
+    private boolean lansens_roles$allowOpeningDuringCooldown(ItemCooldownManager manager, Item item) {
         return item != AddonItems.MILITARY_LOCKPICK && manager.isCoolingDown(item);
     }
 }
