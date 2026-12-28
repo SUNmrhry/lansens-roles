@@ -17,6 +17,7 @@
   ],
   "client": [
     "AbilityTargetScreenMixin",
+    "AbstractClientPlayerEntityMixin",
     "MoodRendererMixin",
     "MoodTaskRendererMixin",
     "NoellesRolesHudMixin",

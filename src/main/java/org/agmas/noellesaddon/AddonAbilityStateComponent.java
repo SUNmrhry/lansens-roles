@@ -43,6 +43,9 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
     public boolean arsonistLighterReady;
     public int auxiliaryCooldown;
     public boolean auxiliaryRevolverGiven;
+    public int auxiliaryUses;
+    public boolean schrodingerShield;
+    public int countCooldown;
 
     public AddonAbilityStateComponent(PlayerEntity player) {
         this.player = player;
@@ -78,6 +81,9 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         this.arsonistLighterReady = false;
         this.auxiliaryCooldown = 0;
         this.auxiliaryRevolverGiven = false;
+        this.auxiliaryUses = 0;
+        this.schrodingerShield = false;
+        this.countCooldown = 0;
         this.sync();
     }
 
@@ -113,6 +119,9 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         tag.putBoolean("arsonistLighterReady", this.arsonistLighterReady);
         tag.putInt("auxiliaryCooldown", this.auxiliaryCooldown);
         tag.putBoolean("auxiliaryRevolverGiven", this.auxiliaryRevolverGiven);
+        tag.putInt("auxiliaryUses", this.auxiliaryUses);
+        tag.putBoolean("schrodingerShield", this.schrodingerShield);
+        tag.putInt("countCooldown", this.countCooldown);
     }
 
     @Override
@@ -145,5 +154,8 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         this.arsonistLighterReady = tag.getBoolean("arsonistLighterReady");
         this.auxiliaryCooldown = tag.getInt("auxiliaryCooldown");
         this.auxiliaryRevolverGiven = tag.getBoolean("auxiliaryRevolverGiven");
+        this.auxiliaryUses = tag.getInt("auxiliaryUses");
+        this.schrodingerShield = tag.getBoolean("schrodingerShield");
+        this.countCooldown = tag.getInt("countCooldown");
     }
 }

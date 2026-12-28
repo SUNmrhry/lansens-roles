@@ -38,6 +38,9 @@ public final class AddonArsonist {
         lighter.set(DataComponentTypes.CUSTOM_MODEL_DATA, new CustomModelDataComponent(1));
         player.giveItemStack(lighter);
         player.getItemCooldownManager().set(AddonItems.OIL_BARREL, OIL_BARREL_INITIAL_COOLDOWN);
+        if (AddonWorldSettings.KEY.get(player.getWorld()).arsonistKey) {
+            player.giveItemStack(new ItemStack(AddonItems.NEUTRAL_KEY));
+        }
     }
 
     public static void tick(MinecraftServer server) {

@@ -26,7 +26,7 @@ public class AddonVoiceChatPlugin implements VoicechatPlugin {
             return;
         }
         if (event.getSenderConnection().getPlayer().getPlayer() instanceof ServerPlayerEntity speaker
-                && AddonProphet.isSpectating(speaker)) {
+                && (AddonProphet.isSpectating(speaker) || AddonCount.isEdictActive(speaker.getServerWorld()))) {
             event.cancel();
         }
     }

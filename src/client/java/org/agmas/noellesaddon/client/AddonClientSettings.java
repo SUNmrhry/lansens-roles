@@ -7,4 +7,6 @@ public final class AddonClientSettings {
     public static boolean partyAnimal = true;
     public static boolean silencer = true;
     public static boolean prophet = true;
+    public static boolean arsonistKey = true;
+    public static int edictTicks;
 }

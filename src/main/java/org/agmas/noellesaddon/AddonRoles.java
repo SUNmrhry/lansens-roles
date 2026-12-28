@@ -99,8 +99,21 @@ public final class AddonRoles {
             false
     ));
 
+    public static final int COUNT_COLOR = 0x8E44AD;
+
+    public static final Role COUNT = WatheRoles.registerRole(new Role(
+            NoellesAddon.id("count"),
+            COUNT_COLOR,
+            false,
+            true,
+            Role.MoodType.FAKE,
+            -1,
+            true
+    ));
+
     public static void register() {
         SOLDIER.setAppearanceCondition(context -> false);
+        SCHRODINGER_CAT.setAppearanceCondition(context -> context.getTotalPlayerCount() >= 8);
     }
 
     public static boolean usesLieutenantShop(GameWorldComponent game, PlayerEntity player) {

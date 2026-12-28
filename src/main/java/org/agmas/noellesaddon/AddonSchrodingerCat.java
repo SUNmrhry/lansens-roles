@@ -5,8 +5,9 @@ import dev.doctor4t.wathe.api.Role;
 import dev.doctor4t.wathe.api.WatheRoles;
 import dev.doctor4t.wathe.api.event.KillPlayer;
 import dev.doctor4t.wathe.cca.GameWorldComponent;
-import dev.doctor4t.wathe.game.GameConstants;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 
 public final class AddonSchrodingerCat {
@@ -14,39 +15,41 @@ public final class AddonSchrodingerCat {
     }
 
     public static KillPlayer.KillResult onKill(ServerPlayerEntity victim, ServerPlayerEntity killer, Identifier deathReason) {
-        if (!GameConstants.DeathReasons.KNIFE.equals(deathReason) && !GameConstants.DeathReasons.GUN.equals(deathReason)) {
-            return null;
-        }
         GameWorldComponent game = GameWorldComponent.KEY.get(victim.getWorld());
         if (!game.isRole(victim, AddonRoles.SCHRODINGER_CAT)) {
             return null;
         }
+        AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(victim);
+        if (!state.schrodingerShield) {
+            return null;
+        }
+        state.schrodingerShield = false;
         if (killer == null || killer == victim) {
+            state.sync();
             return null;
         }
         Role killerRole = game.getRole(killer);
         if (killerRole == null) {
+            state.sync();
             return null;
         }
         Faction faction = killerRole.getFaction();
         if (faction == Faction.KILLER) {
-            AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(victim);
             game.addRole(victim, WatheRoles.KILLER);
             state.reset();
+            victim.playSoundToPlayer(SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 1.0F, 1.0F);
             return KillPlayer.KillResult.cancel();
         }
         if (faction == Faction.CIVILIAN) {
-            AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(victim);
             game.addRole(victim, AddonRoles.AUXILIARY_POLICE);
             state.reset();
             state.auxiliaryCooldown = AddonAuxiliary.INITIAL_COOLDOWN;
             state.sync();
             AddonAuxiliary.checkRevolver(victim);
+            victim.playSoundToPlayer(SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 1.0F, 1.0F);
             return KillPlayer.KillResult.cancel();
         }
-        if (faction == Faction.NEUTRAL) {
-            return KillPlayer.KillResult.allow();
-        }
-        return null;
+        state.sync();
+        return KillPlayer.KillResult.allow();
     }
 }

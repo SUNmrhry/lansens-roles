@@ -18,8 +18,7 @@ import java.util.UUID;
 
 public final class AddonAuxiliary {
     public static final int INITIAL_COOLDOWN = 90 * 20;
-    public static final int COOLDOWN = 90 * 20;
-    public static final int FAIL_COOLDOWN = 15 * 20;
+    public static final int COOLDOWN_STEP = 15 * 20;
 
     private AddonAuxiliary() {
     }
@@ -70,20 +69,19 @@ public final class AddonAuxiliary {
             return;
         }
         ServerPlayerEntity target = findTarget(player);
+        state.auxiliaryUses++;
+        state.auxiliaryCooldown = COOLDOWN_STEP * state.auxiliaryUses;
         if (target != null && hasRevolver(target)) {
             target.getItemCooldownManager().remove(WatheItems.REVOLVER);
-            state.auxiliaryCooldown = COOLDOWN;
             state.sync();
             return;
         }
         if (hasRevolver(player)) {
             player.getItemCooldownManager().remove(WatheItems.REVOLVER);
-            state.auxiliaryCooldown = COOLDOWN;
             state.sync();
             return;
         }
         player.sendMessage(Text.translatable("hud.noellesaddon.auxiliary.no_target").formatted(Formatting.RED), true);
-        state.auxiliaryCooldown = FAIL_COOLDOWN;
         state.sync();
     }
 

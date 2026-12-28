@@ -19,7 +19,9 @@ public class AddonWorldSettings implements Component {
     public boolean partyAnimal = true;
     public boolean silencer = true;
     public boolean prophet = true;
+    public boolean arsonistKey = true;
     public int startPlayerCount;
+    public int edictTicks;
 
     public AddonWorldSettings() {
     }
@@ -32,7 +34,9 @@ public class AddonWorldSettings implements Component {
         tag.putBoolean("party_animal", this.partyAnimal);
         tag.putBoolean("silencer", this.silencer);
         tag.putBoolean("prophet", this.prophet);
+        tag.putBoolean("arsonist_key", this.arsonistKey);
         tag.putInt("start_player_count", this.startPlayerCount);
+        tag.putInt("edict_ticks", this.edictTicks);
     }
 
     @Override
@@ -43,6 +47,8 @@ public class AddonWorldSettings implements Component {
         this.partyAnimal = !tag.contains("party_animal") || tag.getBoolean("party_animal");
         this.silencer = !tag.contains("silencer") || tag.getBoolean("silencer");
         this.prophet = !tag.contains("prophet") || tag.getBoolean("prophet");
+        this.arsonistKey = !tag.contains("arsonist_key") || tag.getBoolean("arsonist_key");
         this.startPlayerCount = tag.getInt("start_player_count");
+        this.edictTicks = tag.getInt("edict_ticks");
     }
 }
