@@ -37,6 +37,9 @@ public final class AddonNetworking {
         PayloadTypeRegistry.playC2S().register(MilitaryKnifeStabPayload.ID, MilitaryKnifeStabPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(MilitaryKnifeStabPayload.ID, (payload, context) -> MilitaryKnifeItem.stab(context.player(), payload.targetId()));
 
+        PayloadTypeRegistry.playC2S().register(MilitaryRevolverShootPayload.ID, MilitaryRevolverShootPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(MilitaryRevolverShootPayload.ID, (payload, context) -> MilitaryRevolverItem.shoot(context.player(), payload.targetId()));
+
         PayloadTypeRegistry.playS2C().register(AttendantInspectS2CPayload.ID, AttendantInspectS2CPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(WorldSettingsS2CPayload.ID, WorldSettingsS2CPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(AbilitySuccessS2CPayload.ID, AbilitySuccessS2CPayload.CODEC);

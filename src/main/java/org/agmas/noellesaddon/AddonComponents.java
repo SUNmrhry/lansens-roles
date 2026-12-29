@@ -26,6 +26,12 @@ public final class AddonComponents implements EntityComponentInitializer, WorldC
             ComponentType.<Integer>builder().codec(Codec.INT).packetCodec(PacketCodecs.VAR_INT).build()
     );
 
+    public static final ComponentType<Integer> REVOLVER_USES = Registry.register(
+            Registries.DATA_COMPONENT_TYPE,
+            NoellesAddon.id("revolver_uses"),
+            ComponentType.<Integer>builder().codec(Codec.INT).packetCodec(PacketCodecs.VAR_INT).build()
+    );
+
     @Override
     public void registerEntityComponentFactories(@NotNull EntityComponentFactoryRegistry registry) {
         registry.beginRegistration(PlayerEntity.class, AddonAbilityStateComponent.KEY)

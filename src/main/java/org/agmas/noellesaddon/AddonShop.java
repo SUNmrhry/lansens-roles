@@ -5,17 +5,24 @@ import dev.doctor4t.wathe.api.event.CanSeeMoney;
 import dev.doctor4t.wathe.cca.GameWorldComponent;
 import dev.doctor4t.wathe.util.ShopEntry;
 import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.LoreComponent;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 import org.agmas.noellesroles.ModEffects;
+
+import java.util.List;
 
 public final class AddonShop {
     public static void register() {
         BuildShopEntries.EVENT.register((player, context) -> {
             GameWorldComponent game = GameWorldComponent.KEY.get(player.getWorld());
+            if (AddonRoles.usesLieutenantShop(game, player)) {
+                context.addEntry(new ShopEntry(new ItemStack(AddonItems.MILITARY_REVOLVER), 100, ShopEntry.Type.WEAPON));
+            }
             if (AddonRoles.usesLieutenantShop(game, player) || game.isRole(player, AddonRoles.ARSONIST)) {
                 context.addEntry(new ShopEntry(new ItemStack(AddonItems.MILITARY_LOCKPICK), 75, ShopEntry.Type.TOOL));
             }
@@ -30,6 +37,8 @@ public final class AddonShop {
             if (game.isRole(player, AddonRoles.ATHLETE)) {
                 ItemStack display = new ItemStack(Items.SUGAR);
                 display.set(DataComponentTypes.CUSTOM_NAME, Text.translatable("item.lansens_roles.athlete_buff"));
+                display.set(DataComponentTypes.LORE, new LoreComponent(List.of(
+                        Text.translatable("item.lansens_roles.athlete_buff.lore").formatted(Formatting.GRAY))));
                 context.addEntry(new ShopEntry.Builder("athlete_buff", display, 150, ShopEntry.Type.TOOL)
                         .onBuy(p -> {
                             p.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, AddonAthlete.BUFF_TICKS, 2));

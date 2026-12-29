@@ -48,6 +48,8 @@ import org.agmas.noellesaddon.FakeRevolverShootHook;
 import org.agmas.noellesaddon.MilitaryKnifeStabHook;
 import org.agmas.noellesaddon.MilitaryKnifeStabPayload;
 import org.agmas.noellesaddon.MilitaryRevolverShootHook;
+import org.agmas.noellesaddon.MilitaryRevolverShootPayload;
+import org.agmas.noellesaddon.AddonRobot;
 import org.agmas.noellesaddon.NoellesAddon;
 import org.agmas.noellesaddon.NoellesRolesCompat;
 import org.agmas.noellesaddon.PathogenSelfInfectPayload;
@@ -70,6 +72,7 @@ public class NoellesAddonClient implements ClientModInitializer {
     private static boolean prophetCameraActive;
     private static Text centerMessage;
     private static int centerMessageTicks;
+    private static int robotScanTicks;
 
     @Override
     public void onInitializeClient() {
@@ -143,6 +146,12 @@ public class NoellesAddonClient implements ClientModInitializer {
                 centerMessageTicks--;
             }
             if (client.player != null && client.world != null) {
+                if (GameWorldComponent.KEY.get(client.world).isRole(client.player, AddonRoles.ROBOT)
+                        && GameFunctions.isPlayerPlayingAndAlive(client.player) && client.player.isSneaking()) {
+                    robotScanTicks++;
+                } else {
+                    robotScanTicks = 0;
+                }
                 AddonAbilityStateComponent prophetState = AddonAbilityStateComponent.KEY.get(client.player);
                 boolean spectating = AddonClientSettings.prophet && AddonProphet.isProphet(client.player) && prophetState.prophetSpectateTicks > 0 && prophetState.prophetTarget != null;
                 if (spectating) {
@@ -187,7 +196,7 @@ public class NoellesAddonClient implements ClientModInitializer {
         MilitaryRevolverShootHook.shoot = user -> {
             HitResult hit = RevolverItem.getGunTarget(user);
             int targetId = RevolverItem.resolveTargetFromHitResult(user.getWorld(), hit);
-            ClientPlayNetworking.send(new GunShootPayload(targetId));
+            ClientPlayNetworking.send(new MilitaryRevolverShootPayload(targetId));
             user.setPitch(user.getPitch() - 4.0F);
             RevolverItem.spawnHandParticle();
         };
@@ -222,6 +231,14 @@ public class NoellesAddonClient implements ClientModInitializer {
                 if (state.prophetCorpseTicks > 0 && state.prophetCorpseTarget != null && state.prophetCorpseTarget.equals(body.getPlayerUuid())) {
                     return GetInstinctHighlight.HighlightResult.always(role.color(), GetInstinctHighlight.HighlightResult.PRIORITY_HIGH);
                 }
+            }
+            if (role == AddonRoles.ROBOT) {
+                if (robotScanTicks >= AddonRobot.SCAN_TICKS && target instanceof PlayerEntity targetPlayer
+                        && targetPlayer != client.player && GameFunctions.isPlayerPlayingAndAlive(targetPlayer)
+                        && client.player.squaredDistanceTo(targetPlayer) <= AddonRobot.SCAN_RANGE * AddonRobot.SCAN_RANGE) {
+                    return GetInstinctHighlight.HighlightResult.always(AddonRobot.SCAN_COLOR, GetInstinctHighlight.HighlightResult.PRIORITY_HIGH);
+                }
+                return GetInstinctHighlight.HighlightResult.skip();
             }
             if (role == AddonRoles.ARSONIST) {
                 if (target instanceof PlayerEntity targetPlayer) {
@@ -285,6 +302,9 @@ public class NoellesAddonClient implements ClientModInitializer {
                 context.fill(0, 0, width, height, 0x66101822);
                 context.fillGradient(0, 0, width, height / 3, 0xAA0A0F16, 0x00101822);
                 context.fillGradient(0, height - height / 3, width, height, 0x00101822, 0xAA0A0F16);
+            }
+            if (game.isRole(player, AddonRoles.ROBOT) && GameFunctions.isPlayerPlayingAndAlive(player)) {
+                context.drawGuiTexture(AddonRobot.HUD_FLAG, 5, 6, 14, 17);
             }
             if (state.holyTicks > 0) {
                 Text holy = Text.translatable("hud.lansens_roles.holy", (state.holyTicks + 19) / 20);

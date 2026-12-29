@@ -18,8 +18,8 @@ import java.util.UUID;
 
 public final class AddonCount {
     public static final int INITIAL_COOLDOWN = 90 * 20;
-    public static final int COOLDOWN = 120 * 20;
-    public static final int EDICT_TICKS = 40 * 20;
+    public static final int COOLDOWN = 150 * 20;
+    public static final int EDICT_TICKS = 30 * 20;
 
     private AddonCount() {
     }

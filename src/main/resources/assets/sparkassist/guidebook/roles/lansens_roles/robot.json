@@ -1,0 +1,53 @@
+{
+  "entries": [
+    {
+      "id": "lansens_roles:robot",
+      "tab": "ROLE",
+      "sourceModId": "Lansen’s Roles",
+      "nameKey": "announcement.role.robot",
+      "summaryKey": "guidebook.sparkassist.content.role.overview",
+      "pages": [
+        {
+          "blocks": [
+            {
+              "type": "quote",
+              "text": "乘客阵营 · 无心情 · 正常体力。你是机器人，钢铁之躯为你提供一层护盾，但你不可奔跑。"
+            },
+            {
+              "type": "section",
+              "text": "被动技能 · 钢铁之躯",
+              "tone": "good"
+            },
+            {
+              "type": "bullet",
+              "text": "开局自带一层护盾，可抵消一次死亡。"
+            },
+            {
+              "type": "bullet",
+              "text": "你不可奔跑。"
+            },
+            {
+              "type": "section",
+              "text": "被动技能 · 扫描探测",
+              "tone": "info"
+            },
+            {
+              "type": "bullet",
+              "text": "持续下蹲超过 5 秒后，透视身边 5 格范围内的角色，并以灰色边框标出。"
+            },
+            {
+              "type": "bullet",
+              "text": "停止下蹲后需要重新计时。"
+            }
+          ]
+        }
+      ],
+      "ownerRoleIds": [],
+      "requiredModIds": [
+        "lansens_roles"
+      ],
+      "color": "#8E9AA6",
+      "order": 105
+    }
+  ]
+}

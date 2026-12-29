@@ -9,12 +9,13 @@ import net.minecraft.registry.Registry;
 public final class AddonItems {
     public static final int MILITARY_REVOLVER_COOLDOWN = 10 * 20;
     public static final int MILITARY_REVOLVER_INITIAL_COOLDOWN = 45 * 20;
+    public static final int MILITARY_REVOLVER_INITIAL_USES = 6;
     public static final int MILITARY_KNIFE_INITIAL_USES = 6;
 
     public static final Item MILITARY_REVOLVER = Registry.register(
             Registries.ITEM,
             NoellesAddon.id("military_revolver"),
-            new MilitaryRevolverItem(new Item.Settings().maxCount(1))
+            new MilitaryRevolverItem(new Item.Settings().maxCount(1).component(AddonComponents.REVOLVER_USES, MILITARY_REVOLVER_INITIAL_USES))
     );
 
     public static final Item MILITARY_LOCKPICK = Registry.register(

@@ -111,6 +111,18 @@ public final class AddonRoles {
             true
     ));
 
+    public static final int ROBOT_COLOR = 0x8E9AA6;
+
+    public static final Role ROBOT = WatheRoles.registerRole(new Role(
+            NoellesAddon.id("robot"),
+            ROBOT_COLOR,
+            true,
+            false,
+            Role.MoodType.NONE,
+            WatheRoles.CIVILIAN.getMaxSprintTime(),
+            false
+    ));
+
     public static void register() {
         SOLDIER.setAppearanceCondition(context -> false);
         SCHRODINGER_CAT.setAppearanceCondition(context -> context.getTotalPlayerCount() >= 8);

@@ -58,6 +58,10 @@ public final class AddonAbilities {
             } else if (role == AddonRoles.SCHRODINGER_CAT) {
                 state.schrodingerShield = true;
                 state.sync();
+            } else if (role == AddonRoles.ROBOT) {
+                state.robotShield = true;
+                player.setSprinting(false);
+                state.sync();
             }
         });
 
@@ -68,6 +72,9 @@ public final class AddonAbilities {
                 AddonWorldSettings settings = AddonWorldSettings.KEY.get(serverWorld);
                 settings.startPlayerCount = game.getAllPlayers().size();
                 for (ServerPlayerEntity player : serverWorld.getPlayers()) {
+                    if (game.isRole(player, AddonRoles.ROBOT)) {
+                        player.setSprinting(false);
+                    }
                     if (game.isRole(player, AddonRoles.PREACHER)) {
                         AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(player);
                         state.purifyCooldown = AddonPreacher.INITIAL_COOLDOWN;
@@ -101,6 +108,11 @@ public final class AddonAbilities {
             AddonAbilityStateComponent victimState = AddonAbilityStateComponent.KEY.get(victim);
             if (victimState.holyTicks > 0) {
                 victimState.holyAbsorbed = true;
+                victimState.sync();
+                return KillPlayer.KillResult.cancel();
+            }
+            if (victimState.robotShield && AddonRobot.isRobot(victim)) {
+                victimState.robotShield = false;
                 victimState.sync();
                 return KillPlayer.KillResult.cancel();
             }
@@ -142,7 +154,7 @@ public final class AddonAbilities {
                 AddonAgent.onKnifeKill(victim, killer, deathReason);
             }
             if (killer != null && killer != victim && game.isRole(killer, AddonRoles.LIEUTENANT)) {
-                PlayerShopComponent.KEY.get(killer).addToBalance(50);
+                PlayerShopComponent.KEY.get(killer).addToBalance(100);
             }
             if (!game.isRole(victim, AddonRoles.LIEUTENANT)) {
                 return;
