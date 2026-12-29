@@ -188,12 +188,6 @@ public final class AddonAbilities {
                         state.sync();
                     }
                 }
-                if (state.countCooldown > 0) {
-                    state.countCooldown--;
-                    if (state.countCooldown % 20 == 0) {
-                        state.sync();
-                    }
-                }
                 if (player.getWorld() instanceof ServerWorld world && world.getTime() % 200L == 0L) {
                     GameWorldComponent game = GameWorldComponent.KEY.get(world);
                     if (game.isRole(player, AddonRoles.LIEUTENANT) && GameFunctions.isPlayerPlayingAndAlive(player)) {

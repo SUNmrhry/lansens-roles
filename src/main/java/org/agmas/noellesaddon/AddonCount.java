@@ -48,6 +48,7 @@ public final class AddonCount {
         }
         AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(player);
         if (state.countCooldown > 0) {
+            player.sendMessage(Text.translatable("hud.lansens_roles.count.cooldown", (state.countCooldown + 19) / 20).formatted(Formatting.RED), true);
             return;
         }
         ServerWorld world = player.getServerWorld();

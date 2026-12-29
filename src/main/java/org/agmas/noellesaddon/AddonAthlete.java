@@ -39,6 +39,7 @@ public final class AddonAthlete {
             return;
         }
         if (state.athleteCooldown > 0) {
+            player.sendMessage(Text.translatable("hud.lansens_roles.athlete.cooldown", (state.athleteCooldown + 19) / 20).formatted(Formatting.RED), true);
             return;
         }
         ServerPlayerEntity target = findTarget(player);
