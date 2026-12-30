@@ -15,6 +15,7 @@ import dev.doctor4t.wathe.index.WatheItems;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import org.agmas.noellesroles.AbilityPlayerComponent;
 import org.agmas.noellesroles.Noellesroles;
+import org.agmas.noellesroles.silencer.SilencedPlayerComponent;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
@@ -200,6 +201,13 @@ public final class AddonAbilities {
                         state.sync();
                     }
                 }
+                int silenceTicks = SilencedPlayerComponent.KEY.get(player).getSilenceTicks();
+                if (state.silencedTicks != silenceTicks) {
+                    state.silencedTicks = silenceTicks;
+                    if (silenceTicks <= 0 || silenceTicks % 20 == 0) {
+                        state.sync();
+                    }
+                }
                 if (player.getWorld() instanceof ServerWorld world && world.getTime() % 200L == 0L) {
                     GameWorldComponent game = GameWorldComponent.KEY.get(world);
                     if (game.isRole(player, AddonRoles.LIEUTENANT) && GameFunctions.isPlayerPlayingAndAlive(player)) {
@@ -212,6 +220,7 @@ public final class AddonAbilities {
             AddonAthlete.tick(server);
             AddonArsonist.tick(server);
             AddonCount.tick(server);
+            AddonRobot.tick(server);
         });
 
         GameEvents.ON_FINISH_FINALIZE.register((world, game) -> {

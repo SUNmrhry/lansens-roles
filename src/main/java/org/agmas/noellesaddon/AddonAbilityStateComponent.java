@@ -48,6 +48,7 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
     public boolean schrodingerShield;
     public boolean robotShield;
     public int countCooldown;
+    public int silencedTicks;
 
     public AddonAbilityStateComponent(PlayerEntity player) {
         this.player = player;
@@ -88,6 +89,7 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         this.schrodingerShield = false;
         this.robotShield = false;
         this.countCooldown = 0;
+        this.silencedTicks = 0;
         this.sync();
     }
 
@@ -128,6 +130,7 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         tag.putBoolean("schrodingerShield", this.schrodingerShield);
         tag.putBoolean("robotShield", this.robotShield);
         tag.putInt("countCooldown", this.countCooldown);
+        tag.putInt("silencedTicks", this.silencedTicks);
     }
 
     @Override
@@ -166,5 +169,6 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         this.schrodingerShield = tag.getBoolean("schrodingerShield");
         this.robotShield = tag.getBoolean("robotShield");
         this.countCooldown = tag.getInt("countCooldown");
+        this.silencedTicks = tag.getInt("silencedTicks");
     }
 }

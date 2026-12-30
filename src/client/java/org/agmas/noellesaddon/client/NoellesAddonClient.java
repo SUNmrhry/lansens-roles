@@ -1,6 +1,7 @@
 package org.agmas.noellesaddon.client;
 
 import dev.doctor4t.wathe.api.Role;
+import dev.doctor4t.wathe.api.event.AllowPlayerChat;
 import dev.doctor4t.wathe.api.event.GetInstinctHighlight;
 import dev.doctor4t.wathe.api.event.ShouldAllowSuppressedKey;
 import dev.doctor4t.wathe.cca.GameWorldComponent;
@@ -88,6 +89,9 @@ public class NoellesAddonClient implements ClientModInitializer {
             return client.player != null && keyBinding == client.options.jumpKey && AddonAthlete.isAthlete(client.player);
         });
 
+        AllowPlayerChat.EVENT.register(player -> AddonClientSettings.edictTicks <= 0
+                && AddonAbilityStateComponent.KEY.get(player).silencedTicks <= 0);
+
         ClientPlayNetworking.registerGlobalReceiver(AttendantInspectS2CPayload.ID, (payload, context) ->
                 context.client().execute(() -> context.client().setScreen(new AttendantInspectScreen(payload.stack()))));
 
@@ -153,6 +157,9 @@ public class NoellesAddonClient implements ClientModInitializer {
                     robotScanTicks = 0;
                 }
                 AddonAbilityStateComponent prophetState = AddonAbilityStateComponent.KEY.get(client.player);
+                if (prophetState.silencedTicks > 0) {
+                    prophetState.silencedTicks--;
+                }
                 boolean spectating = AddonClientSettings.prophet && AddonProphet.isProphet(client.player) && prophetState.prophetSpectateTicks > 0 && prophetState.prophetTarget != null;
                 if (spectating) {
                     Entity target = client.world.getPlayerByUuid(prophetState.prophetTarget);
