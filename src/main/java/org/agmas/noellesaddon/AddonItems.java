@@ -11,6 +11,9 @@ public final class AddonItems {
     public static final int MILITARY_REVOLVER_INITIAL_COOLDOWN = 45 * 20;
     public static final int MILITARY_REVOLVER_INITIAL_USES = 6;
     public static final int MILITARY_KNIFE_INITIAL_USES = 6;
+    public static final int MILITARY_CROWBAR_INITIAL_USES = 3;
+    public static final int DRONE_INITIAL_BATTERY = 15;
+    public static final int MILITARY_CROWBAR_COOLDOWN = 10 * 20;
 
     public static final Item MILITARY_REVOLVER = Registry.register(
             Registries.ITEM,
@@ -54,10 +57,23 @@ public final class AddonItems {
             new LighterItem(new Item.Settings().maxCount(1))
     );
 
+    public static final Item MILITARY_CROWBAR = Registry.register(
+            Registries.ITEM,
+            NoellesAddon.id("military_crowbar"),
+            new MilitaryCrowbarItem(new Item.Settings().maxCount(1).component(AddonComponents.CROWBAR_USES, MILITARY_CROWBAR_INITIAL_USES))
+    );
+
+    public static final Item DRONE = Registry.register(
+            Registries.ITEM,
+            NoellesAddon.id("drone"),
+            new DroneItem(new Item.Settings().maxCount(1).component(AddonComponents.DRONE_BATTERY, DRONE_INITIAL_BATTERY))
+    );
+
     public static void register() {
         GameConstants.ITEM_COOLDOWNS.put(MILITARY_REVOLVER, MILITARY_REVOLVER_COOLDOWN);
         GameConstants.ITEM_COOLDOWNS.put(FAKE_REVOLVER, MILITARY_REVOLVER_COOLDOWN);
         GameConstants.ITEM_COOLDOWNS.put(MILITARY_KNIFE, GameConstants.ITEM_COOLDOWNS.get(WatheItems.KNIFE));
         GameConstants.ITEM_COOLDOWNS.put(OIL_BARREL, AddonArsonist.OIL_BARREL_COOLDOWN);
+        GameConstants.ITEM_COOLDOWNS.put(MILITARY_CROWBAR, MILITARY_CROWBAR_COOLDOWN);
     }
 }

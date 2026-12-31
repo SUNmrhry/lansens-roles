@@ -16,13 +16,24 @@ import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.LightType;
 import org.agmas.noellesaddon.AddonRoles;
+import org.agmas.noellesaddon.client.AddonClientSettings;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import net.minecraft.util.Formatting;
 
 @Mixin(RoleNameRenderer.class)
 public class RoleNameRendererMixin {
+    @Redirect(method = "renderHud", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/player/PlayerEntity;getDisplayName()Lnet/minecraft/text/Text;"))
+    private static Text lansens_roles$edictName(PlayerEntity target) {
+        if (AddonClientSettings.edictTicks > 0) {
+            return Text.literal("X".repeat(8)).styled(style -> style.withFormatting(Formatting.OBFUSCATED));
+        }
+        return target.getDisplayName();
+    }
+
     @Inject(method = "renderHud", at = @At("TAIL"))
     private static void lansens_roles$renderRelationLabel(TextRenderer renderer, ClientPlayerEntity player, DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
         GameWorldComponent game = GameWorldComponent.KEY.get(player.getWorld());

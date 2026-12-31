@@ -34,6 +34,17 @@ public final class AddonShop {
                     }
                 }
             }
+            if (game.isRole(player, AddonRoles.SECURITY_GUARD)) {
+                ItemStack display = new ItemStack(AddonItems.DRONE);
+                display.set(DataComponentTypes.CUSTOM_NAME, Text.translatable(AddonSecurityGuard.hasDrone(player)
+                        ? "item.lansens_roles.drone_charge"
+                        : "item.lansens_roles.drone_charge.unavailable"));
+                display.set(DataComponentTypes.LORE, new LoreComponent(List.of(
+                        Text.translatable("item.lansens_roles.drone_charge.lore").formatted(Formatting.GRAY))));
+                context.addEntry(new ShopEntry.Builder("guard_drone_charge", display, AddonSecurityGuard.CHARGE_COST, ShopEntry.Type.TOOL)
+                        .onBuy(AddonSecurityGuard::charge)
+                        .build());
+            }
             if (game.isRole(player, AddonRoles.ATHLETE)) {
                 ItemStack display = new ItemStack(Items.SUGAR);
                 display.set(DataComponentTypes.CUSTOM_NAME, Text.translatable("item.lansens_roles.athlete_buff"));

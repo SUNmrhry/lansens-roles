@@ -15,6 +15,8 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.PlayerListEntry;
@@ -32,7 +34,10 @@ import net.minecraft.util.hit.BlockHitResult;
 import org.agmas.noellesaddon.AbilitySuccessS2CPayload;
 import org.agmas.noellesaddon.AbilityTogglePayload;
 import org.agmas.noellesaddon.AddonAbilityStateComponent;
+import org.agmas.noellesaddon.AddonEntities;
 import org.agmas.noellesaddon.AddonItems;
+import org.agmas.noellesaddon.DroneControlPayload;
+import org.agmas.noellesaddon.DroneEntity;
 import org.agmas.noellesaddon.AddonArsonist;
 import org.agmas.noellesaddon.AddonAthlete;
 import org.agmas.noellesaddon.AddonAttendant;
@@ -71,6 +76,7 @@ public class NoellesAddonClient implements ClientModInitializer {
     private static Text prophetDeathMessage;
     private static int prophetDeathTicks;
     private static boolean prophetCameraActive;
+    private static boolean droneCameraActive;
     private static Text centerMessage;
     private static int centerMessageTicks;
     private static int robotScanTicks;
@@ -83,6 +89,9 @@ public class NoellesAddonClient implements ClientModInitializer {
                 GLFW.GLFW_KEY_G,
                 "category.wathe.keybinds"
         ));
+
+        EntityModelLayerRegistry.registerModelLayer(DroneEntityRenderer.LAYER, DroneEntityModel::getTexturedModelData);
+        EntityRendererRegistry.register(AddonEntities.DRONE, DroneEntityRenderer::new);
 
         ShouldAllowSuppressedKey.EVENT.register(keyBinding -> {
             MinecraftClient client = MinecraftClient.getInstance();
@@ -173,6 +182,24 @@ public class NoellesAddonClient implements ClientModInitializer {
                 } else if (prophetCameraActive) {
                     client.setCameraEntity(client.player);
                     prophetCameraActive = false;
+                }
+                if (prophetState.guardControlling && client.world.getEntityById(prophetState.guardDroneId) instanceof DroneEntity drone) {
+                    client.setCameraEntity(drone);
+                    droneCameraActive = true;
+                    drone.setYaw(client.player.getYaw());
+                    drone.setPitch(client.player.getPitch());
+                    ClientPlayNetworking.send(new DroneControlPayload(
+                            client.options.forwardKey.isPressed(),
+                            client.options.backKey.isPressed(),
+                            client.options.leftKey.isPressed(),
+                            client.options.rightKey.isPressed(),
+                            client.options.jumpKey.isPressed(),
+                            client.options.sneakKey.isPressed(),
+                            client.player.getYaw(),
+                            client.player.getPitch()));
+                } else if (droneCameraActive) {
+                    client.setCameraEntity(client.player);
+                    droneCameraActive = false;
                 }
             }
             while (abilityKey.wasPressed()) {
@@ -312,6 +339,9 @@ public class NoellesAddonClient implements ClientModInitializer {
             }
             if (game.isRole(player, AddonRoles.ROBOT) && GameFunctions.isPlayerPlayingAndAlive(player)) {
                 context.drawGuiTexture(AddonRobot.HUD_FLAG, 5, 6, 14, 17);
+            }
+            if (game.isRole(player, AddonRoles.SCHRODINGER_CAT) && GameFunctions.isPlayerPlayingAndAlive(player)) {
+                context.drawGuiTexture(NoellesAddon.id("hud/flag_schrodinger_cat"), 5, 6, 14, 17);
             }
             if (state.holyTicks > 0) {
                 Text holy = Text.translatable("hud.lansens_roles.holy", (state.holyTicks + 19) / 20);
@@ -483,6 +513,17 @@ public class NoellesAddonClient implements ClientModInitializer {
                         ? Text.translatable("hud.lansens_roles.count.cooldown", (state.countCooldown + 19) / 20)
                         : Text.translatable("hud.lansens_roles.count.hint", abilityKey.getBoundKeyLocalizedText());
                 context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, AddonRoles.COUNT_COLOR);
+            } else if (game.isRole(player, AddonRoles.SECURITY_GUARD)) {
+                Text line;
+                if (state.guardControlling) {
+                    int battery = client.world.getEntityById(state.guardDroneId) instanceof DroneEntity drone ? drone.getBattery() : 0;
+                    line = Text.translatable("hud.lansens_roles.guard.controlling", battery);
+                } else if (state.guardCooldown > 0) {
+                    line = Text.translatable("hud.lansens_roles.guard.cooldown", (state.guardCooldown + 19) / 20);
+                } else {
+                    line = Text.translatable("hud.lansens_roles.guard.hint", abilityKey.getBoundKeyLocalizedText());
+                }
+                context.drawTextWithShadow(client.textRenderer, line, right - client.textRenderer.getWidth(line), lineY, AddonRoles.SECURITY_GUARD_COLOR);
             }
             if (AddonClientSettings.prophet && prophetDeathTicks > 0 && prophetDeathMessage != null) {
                 int x = (context.getScaledWindowWidth() - client.textRenderer.getWidth(prophetDeathMessage)) / 2;
@@ -490,6 +531,15 @@ public class NoellesAddonClient implements ClientModInitializer {
                 context.drawTextWithShadow(client.textRenderer, prophetDeathMessage, x, y, 0xFFFFFFFF);
             }
         });
+    }
+
+    public static boolean isDroneControlling() {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player == null || client.world == null) {
+            return false;
+        }
+        AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(client.player);
+        return state.guardControlling && client.world.getEntityById(state.guardDroneId) instanceof DroneEntity;
     }
 
     private static String targetName(MinecraftClient client, UUID uuid) {

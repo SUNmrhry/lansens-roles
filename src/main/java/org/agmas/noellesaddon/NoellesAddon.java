@@ -14,6 +14,7 @@ public class NoellesAddon implements ModInitializer {
     public void onInitialize() {
         AddonRoles.register();
         AddonItems.register();
+        AddonEntities.register();
         AddonSounds.register();
         AddonShop.register();
         AddonAbilities.register();

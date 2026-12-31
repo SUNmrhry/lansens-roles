@@ -1,0 +1,78 @@
+{
+  "entries": [
+    {
+      "id": "lansens_roles:security_guard",
+      "tab": "ROLE",
+      "sourceModId": "Lansen’s Roles",
+      "nameKey": "announcement.role.security_guard",
+      "summaryKey": "guidebook.sparkassist.content.role.overview",
+      "pages": [
+        {
+          "blocks": [
+            {
+              "type": "quote",
+              "text": "乘客阵营 · 正常心情 · 正常体力。你是保安，用军用撬棍与无人机守护列车。"
+            },
+            {
+              "type": "section",
+              "text": "主动技能 · 天眼",
+              "tone": "good"
+            },
+            {
+              "type": "bullet",
+              "text": "按下技能键进入无人机控制视角，再次按下退出视角并进入 30 秒冷却。"
+            },
+            {
+              "type": "bullet",
+              "text": "控制视角中：WASD 移动（相对视角），跳跃键上升，蹲键下降。"
+            },
+            {
+              "type": "bullet",
+              "text": "无人机每移动 1 秒消耗 1 点电量（不足 1 秒按 1 秒计），电量不足 1 点时无法移动。"
+            },
+            {
+              "type": "bullet",
+              "text": "控制期间不能使用物品，但可以对准小型玻璃门右键将其打开。"
+            },
+            {
+              "type": "bullet",
+              "text": "控制期间你或无人机死亡后退出视角并进入 30 秒冷却。"
+            },
+            {
+              "type": "section",
+              "text": "装备",
+              "tone": "info"
+            },
+            {
+              "type": "bullet",
+              "text": "军用撬棍：右键消耗 1 点次数撬开一扇门，初始 3 次，耗尽销毁。"
+            },
+            {
+              "type": "bullet",
+              "text": "无人机：右键在原地放下，对准无人机右键收回物品；初始电量 15 点。"
+            },
+            {
+              "type": "bullet",
+              "text": "无人机坠入虚空死亡后会回到你的背包。"
+            },
+            {
+              "type": "section",
+              "text": "商店",
+              "tone": "info"
+            },
+            {
+              "type": "bullet",
+              "text": "无人机充电：50 金币，为背包内的无人机充电 5 点。"
+            }
+          ]
+        }
+      ],
+      "ownerRoleIds": [],
+      "requiredModIds": [
+        "lansens_roles"
+      ],
+      "color": "#4C6B8A",
+      "order": 106
+    }
+  ]
+}

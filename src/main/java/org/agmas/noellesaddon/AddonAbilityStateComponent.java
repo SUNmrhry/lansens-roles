@@ -49,6 +49,9 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
     public boolean robotShield;
     public int countCooldown;
     public int silencedTicks;
+    public int guardCooldown;
+    public boolean guardControlling;
+    public int guardDroneId = -1;
 
     public AddonAbilityStateComponent(PlayerEntity player) {
         this.player = player;
@@ -90,6 +93,9 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         this.robotShield = false;
         this.countCooldown = 0;
         this.silencedTicks = 0;
+        this.guardCooldown = 0;
+        this.guardControlling = false;
+        this.guardDroneId = -1;
         this.sync();
     }
 
@@ -131,6 +137,9 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         tag.putBoolean("robotShield", this.robotShield);
         tag.putInt("countCooldown", this.countCooldown);
         tag.putInt("silencedTicks", this.silencedTicks);
+        tag.putInt("guardCooldown", this.guardCooldown);
+        tag.putBoolean("guardControlling", this.guardControlling);
+        tag.putInt("guardDroneId", this.guardDroneId);
     }
 
     @Override
@@ -170,5 +179,8 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         this.robotShield = tag.getBoolean("robotShield");
         this.countCooldown = tag.getInt("countCooldown");
         this.silencedTicks = tag.getInt("silencedTicks");
+        this.guardCooldown = tag.getInt("guardCooldown");
+        this.guardControlling = tag.getBoolean("guardControlling");
+        this.guardDroneId = tag.contains("guardDroneId") ? tag.getInt("guardDroneId") : -1;
     }
 }

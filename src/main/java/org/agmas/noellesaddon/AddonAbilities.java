@@ -63,6 +63,8 @@ public final class AddonAbilities {
                 state.robotShield = true;
                 player.setSprinting(false);
                 state.sync();
+            } else if (role == AddonRoles.SECURITY_GUARD && player instanceof ServerPlayerEntity serverPlayer) {
+                AddonSecurityGuard.giveStartingItems(serverPlayer);
             }
         });
 
@@ -70,6 +72,7 @@ public final class AddonAbilities {
             if (world instanceof ServerWorld serverWorld) {
                 AddonCount.clear(serverWorld);
                 AddonArsonist.clearCountdown(serverWorld);
+                AddonSecurityGuard.clearDrones(serverWorld);
                 AddonWorldSettings settings = AddonWorldSettings.KEY.get(serverWorld);
                 settings.startPlayerCount = game.getAllPlayers().size();
                 for (ServerPlayerEntity player : serverWorld.getPlayers()) {
@@ -150,6 +153,7 @@ public final class AddonAbilities {
             AddonProphet.onKill(victim, killer);
             AddonAuxiliary.onDeath(victim);
             AddonCount.onDeath(victim, deathReason);
+            AddonSecurityGuard.onDeath(victim);
             GameWorldComponent game = GameWorldComponent.KEY.get(victim.getWorld());
             if (killer != null && killer != victim) {
                 AddonAgent.onKnifeKill(victim, killer, deathReason);
@@ -221,12 +225,14 @@ public final class AddonAbilities {
             AddonArsonist.tick(server);
             AddonCount.tick(server);
             AddonRobot.tick(server);
+            AddonSecurityGuard.tick(server);
         });
 
         GameEvents.ON_FINISH_FINALIZE.register((world, game) -> {
             if (world instanceof ServerWorld serverWorld) {
                 AddonCount.clear(serverWorld);
                 AddonArsonist.clearCountdown(serverWorld);
+                AddonSecurityGuard.clearDrones(serverWorld);
                 for (ServerPlayerEntity player : serverWorld.getPlayers()) {
                     AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(player);
                     if (state.athleteCarried != null) {
@@ -253,6 +259,10 @@ public final class AddonAbilities {
         }
         if (game.isRole(player, AddonRoles.COUNT) && player instanceof ServerPlayerEntity serverPlayer) {
             AddonCount.use(serverPlayer);
+            return;
+        }
+        if (game.isRole(player, AddonRoles.SECURITY_GUARD) && player instanceof ServerPlayerEntity serverPlayer) {
+            AddonSecurityGuard.use(serverPlayer);
             return;
         }
         if (!game.isRole(player, AddonRoles.LIEUTENANT)) {

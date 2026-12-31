@@ -123,6 +123,18 @@ public final class AddonRoles {
             false
     ));
 
+    public static final int SECURITY_GUARD_COLOR = 0x4C6B8A;
+
+    public static final Role SECURITY_GUARD = WatheRoles.registerRole(new Role(
+            NoellesAddon.id("security_guard"),
+            SECURITY_GUARD_COLOR,
+            true,
+            false,
+            Role.MoodType.REAL,
+            WatheRoles.CIVILIAN.getMaxSprintTime(),
+            false
+    ));
+
     public static void register() {
         SOLDIER.setAppearanceCondition(context -> false);
         SCHRODINGER_CAT.setAppearanceCondition(context -> context.getTotalPlayerCount() >= 8);

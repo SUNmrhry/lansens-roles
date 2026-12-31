@@ -20,7 +20,7 @@ public abstract class AbstractClientPlayerEntityMixin {
         if (AddonClientSettings.edictTicks > 0) {
             SkinTextures old = cir.getReturnValue();
             Identifier texture = old.model() == SkinTextures.Model.SLIM ? EDICT_SLIM : EDICT_WIDE;
-            cir.setReturnValue(new SkinTextures(texture, old.textureUrl(), old.capeTexture(), old.elytraTexture(), old.model(), old.secure()));
+            cir.setReturnValue(new SkinTextures(texture, old.textureUrl(), null, null, old.model(), old.secure()));
         }
     }
 }

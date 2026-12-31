@@ -21,6 +21,8 @@
     "AbstractClientPlayerEntityMixin",
     "ChatHudVisibilityMixin",
     "EntityRenderDispatcherMixin",
+    "KeyboardInputMixin",
+    "MinecraftClientMixin",
     "MoodRendererMixin",
     "MoodTaskRendererMixin",
     "NoellesRolesHudMixin",
