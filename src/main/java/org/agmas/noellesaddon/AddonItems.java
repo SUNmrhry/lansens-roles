@@ -12,7 +12,6 @@ public final class AddonItems {
     public static final int MILITARY_REVOLVER_INITIAL_USES = 6;
     public static final int MILITARY_KNIFE_INITIAL_USES = 6;
     public static final int MILITARY_CROWBAR_INITIAL_USES = 3;
-    public static final int DRONE_INITIAL_BATTERY = 15;
     public static final int MILITARY_CROWBAR_COOLDOWN = 10 * 20;
 
     public static final Item MILITARY_REVOLVER = Registry.register(
@@ -66,7 +65,7 @@ public final class AddonItems {
     public static final Item DRONE = Registry.register(
             Registries.ITEM,
             NoellesAddon.id("drone"),
-            new DroneItem(new Item.Settings().maxCount(1).component(AddonComponents.DRONE_BATTERY, DRONE_INITIAL_BATTERY))
+            new DroneItem(new Item.Settings().maxCount(1))
     );
 
     public static void register() {

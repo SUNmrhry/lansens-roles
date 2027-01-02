@@ -18,10 +18,6 @@ public class DroneItem extends Item {
         super(settings);
     }
 
-    public static int getBattery(ItemStack stack) {
-        return stack.getOrDefault(AddonComponents.DRONE_BATTERY, AddonItems.DRONE_INITIAL_BATTERY);
-    }
-
     @Override
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
         ItemStack stack = user.getStackInHand(hand);
@@ -32,7 +28,6 @@ public class DroneItem extends Item {
             drone.setYaw(user.getYaw());
             drone.setPitch(user.getPitch());
             drone.setOwner(user.getUuid());
-            drone.setBattery(getBattery(stack));
             world.spawnEntity(drone);
             if (!user.isCreative()) {
                 stack.decrement(1);
@@ -43,6 +38,6 @@ public class DroneItem extends Item {
 
     @Override
     public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType type) {
-        tooltip.add(Text.translatable("item.lansens_roles.drone.tooltip", getBattery(stack)).formatted(Formatting.GRAY));
+        tooltip.add(Text.translatable("item.lansens_roles.drone.tooltip").formatted(Formatting.GRAY));
     }
 }

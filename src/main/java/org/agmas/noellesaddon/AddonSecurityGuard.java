@@ -1,56 +1,22 @@
 package org.agmas.noellesaddon;
 
-import dev.doctor4t.wathe.block.SmallDoorBlock;
-import dev.doctor4t.wathe.block_entity.SmallDoorBlockEntity;
 import dev.doctor4t.wathe.cca.GameWorldComponent;
 import dev.doctor4t.wathe.game.GameFunctions;
-import dev.doctor4t.wathe.index.WatheBlocks;
-import dev.doctor4t.wathe.index.WatheSounds;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.enums.DoubleBlockHalf;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+
+import java.util.List;
 
 public final class AddonSecurityGuard {
     public static final int COOLDOWN = 30 * 20;
-    public static final int CHARGE_AMOUNT = 5;
-    public static final int CHARGE_COST = 50;
 
     public static void giveStartingItems(ServerPlayerEntity player) {
         player.giveItemStack(new ItemStack(AddonItems.MILITARY_CROWBAR));
-        player.giveItemStack(new ItemStack(AddonItems.DRONE));
-    }
-
-    public static boolean hasDrone(PlayerEntity player) {
-        PlayerInventory inventory = player.getInventory();
-        for (int i = 0; i < inventory.size(); i++) {
-            if (inventory.getStack(i).getItem() instanceof DroneItem) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public static boolean charge(PlayerEntity player) {
-        boolean charged = false;
-        PlayerInventory inventory = player.getInventory();
-        for (int i = 0; i < inventory.size(); i++) {
-            ItemStack stack = inventory.getStack(i);
-            if (stack.getItem() instanceof DroneItem) {
-                stack.set(AddonComponents.DRONE_BATTERY, DroneItem.getBattery(stack) + CHARGE_AMOUNT);
-                charged = true;
-            }
-        }
-        return charged;
     }
 
     public static void use(ServerPlayerEntity player) {
@@ -67,13 +33,13 @@ public final class AddonSecurityGuard {
             player.sendMessage(Text.translatable("hud.lansens_roles.guard.cooldown", (state.guardCooldown + 19) / 20).formatted(Formatting.RED), true);
             return;
         }
-        DroneEntity drone = findDrone(player);
-        if (drone == null) {
+        List<DroneEntity> drones = findDrones(player);
+        if (drones.isEmpty()) {
             player.sendMessage(Text.translatable("hud.lansens_roles.guard.no_drone").formatted(Formatting.RED), true);
             return;
         }
         state.guardControlling = true;
-        state.guardDroneId = drone.getId();
+        state.guardDroneId = drones.get(0).getId();
         state.sync();
     }
 
@@ -86,14 +52,13 @@ public final class AddonSecurityGuard {
         state.sync();
     }
 
-    public static DroneEntity findDrone(ServerPlayerEntity player) {
-        for (DroneEntity drone : player.getServerWorld().getEntitiesByClass(DroneEntity.class, player.getBoundingBox().expand(512.0), drone -> drone.ownedBy(player))) {
-            return drone;
-        }
-        return null;
+    public static List<DroneEntity> findDrones(ServerPlayerEntity player) {
+        List<DroneEntity> drones = player.getServerWorld().getEntitiesByClass(DroneEntity.class, player.getBoundingBox().expand(512.0), drone -> drone.ownedBy(player));
+        drones.sort((a, b) -> Integer.compare(a.getId(), b.getId()));
+        return drones;
     }
 
-    public static void handleControl(ServerPlayerEntity player, DroneControlPayload payload) {
+    public static void handleSwitch(ServerPlayerEntity player, DroneSwitchPayload payload) {
         if (!GameFunctions.isPlayerPlayingAndAlive(player)) {
             return;
         }
@@ -101,38 +66,21 @@ public final class AddonSecurityGuard {
         if (!state.guardControlling) {
             return;
         }
-        if (player.getServerWorld().getEntityById(state.guardDroneId) instanceof DroneEntity drone) {
-            drone.setInputs(payload);
-        }
-    }
-
-    public static void openDoor(ServerPlayerEntity player, int x, int y, int z) {
-        if (!GameFunctions.isPlayerPlayingAndAlive(player)) {
+        List<DroneEntity> drones = findDrones(player);
+        if (drones.isEmpty()) {
+            stopControl(player, state, true);
             return;
         }
-        AddonAbilityStateComponent state = AddonAbilityStateComponent.KEY.get(player);
-        if (!state.guardControlling) {
-            return;
+        int current = 0;
+        for (int i = 0; i < drones.size(); i++) {
+            if (drones.get(i).getId() == state.guardDroneId) {
+                current = i;
+                break;
+            }
         }
-        ServerWorld world = player.getServerWorld();
-        if (!(world.getEntityById(state.guardDroneId) instanceof DroneEntity)) {
-            return;
-        }
-        BlockPos pos = new BlockPos(x, y, z);
-        BlockState blockState = world.getBlockState(pos);
-        if (!blockState.isOf(WatheBlocks.SMALL_GLASS_DOOR)) {
-            return;
-        }
-        BlockPos lowerPos = blockState.get(SmallDoorBlock.HALF) == DoubleBlockHalf.LOWER ? pos : pos.down();
-        if (!(world.getBlockEntity(lowerPos) instanceof SmallDoorBlockEntity entity)) {
-            return;
-        }
-        if (entity.isOpen() || entity.isJammed() || entity.isBlasted()) {
-            return;
-        }
-        SmallDoorBlock.toggleDoor(blockState, world, entity, lowerPos);
-        world.playSound(null, lowerPos.getX() + 0.5, lowerPos.getY() + 1, lowerPos.getZ() + 0.5,
-                WatheSounds.ITEM_LOCKPICK_DOOR, SoundCategory.BLOCKS, 1.0F, 1.0F);
+        int next = Math.floorMod(current + payload.direction(), drones.size());
+        state.guardDroneId = drones.get(next).getId();
+        state.sync();
     }
 
     public static void recallDrone(ServerPlayerEntity player, DroneEntity drone) {
@@ -141,7 +89,6 @@ public final class AddonSecurityGuard {
             stopControl(player, state, false);
         }
         ItemStack stack = new ItemStack(AddonItems.DRONE);
-        stack.set(AddonComponents.DRONE_BATTERY, drone.getBattery());
         if (!player.getInventory().insertStack(stack)) {
             player.dropItem(stack, false);
         }

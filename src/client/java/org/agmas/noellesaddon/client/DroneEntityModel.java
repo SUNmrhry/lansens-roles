@@ -30,12 +30,14 @@ public class DroneEntityModel extends SinglePartEntityModel<DroneEntity> {
                 .cuboid(-2.5F, -0.5F, -0.5F, 6.0F, 1.0F, 1.0F), ModelTransform.of(0.0F, 0.0F, 0.0F, 0.0F, -0.7854F, 0.0F));
         body.addChild("cube_r4", ModelPartBuilder.create().uv(16, 11)
                 .cuboid(-2.5F, -0.5F, -0.5F, 6.0F, 1.0F, 1.0F), ModelTransform.of(0.0F, 0.0F, -5.0F, 0.0F, 0.7854F, 0.0F));
-        drone.addChild("propeller", ModelPartBuilder.create()
-                .uv(0, 11).cuboid(4.5F, -2.0F, 2.5F, 4.0F, 0.0F, 4.0F)
-                .uv(0, 15).cuboid(-6.5F, -2.0F, -6.5F, 4.0F, 0.0F, 4.0F)
-                .uv(16, 7).cuboid(-6.5F, -2.0F, 2.5F, 4.0F, 0.0F, 4.0F)
-                .uv(0, 7).cuboid(4.5F, -2.0F, -6.5F, 4.0F, 0.0F, 4.0F),
-                ModelTransform.pivot(-1.0F, 1.0F, 0.0F));
+        root.addChild("propeller1", ModelPartBuilder.create().uv(0, 11)
+                .cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 0.0F, 4.0F), ModelTransform.pivot(5.5F, 23.0F, 4.5F));
+        root.addChild("propeller2", ModelPartBuilder.create().uv(0, 15)
+                .cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 0.0F, 4.0F), ModelTransform.pivot(-5.5F, 23.0F, -4.5F));
+        root.addChild("propeller3", ModelPartBuilder.create().uv(16, 7)
+                .cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 0.0F, 4.0F), ModelTransform.pivot(-5.5F, 23.0F, 4.5F));
+        root.addChild("propeller4", ModelPartBuilder.create().uv(0, 7)
+                .cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 0.0F, 4.0F), ModelTransform.pivot(5.5F, 23.0F, -4.5F));
         return TexturedModelData.of(modelData, 32, 32);
     }
 
@@ -46,6 +48,10 @@ public class DroneEntityModel extends SinglePartEntityModel<DroneEntity> {
 
     @Override
     public void setAngles(DroneEntity entity, float limbAngle, float limbDistance, float animationProgress, float headYaw, float headPitch) {
-        this.root.getChild("drone").getChild("propeller").yaw = animationProgress * 0.8F;
+        float angle = animationProgress * 0.8F;
+        this.root.getChild("propeller1").yaw = angle;
+        this.root.getChild("propeller2").yaw = angle;
+        this.root.getChild("propeller3").yaw = -angle;
+        this.root.getChild("propeller4").yaw = -angle;
     }
 }

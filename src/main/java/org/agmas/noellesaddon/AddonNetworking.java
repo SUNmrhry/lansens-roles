@@ -40,11 +40,8 @@ public final class AddonNetworking {
         PayloadTypeRegistry.playC2S().register(MilitaryRevolverShootPayload.ID, MilitaryRevolverShootPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(MilitaryRevolverShootPayload.ID, (payload, context) -> MilitaryRevolverItem.shoot(context.player(), payload.targetId()));
 
-        PayloadTypeRegistry.playC2S().register(DroneControlPayload.ID, DroneControlPayload.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(DroneControlPayload.ID, (payload, context) -> AddonSecurityGuard.handleControl(context.player(), payload));
-
-        PayloadTypeRegistry.playC2S().register(DroneDoorPayload.ID, DroneDoorPayload.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(DroneDoorPayload.ID, (payload, context) -> AddonSecurityGuard.openDoor(context.player(), payload.x(), payload.y(), payload.z()));
+        PayloadTypeRegistry.playC2S().register(DroneSwitchPayload.ID, DroneSwitchPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(DroneSwitchPayload.ID, (payload, context) -> AddonSecurityGuard.handleSwitch(context.player(), payload));
 
         PayloadTypeRegistry.playS2C().register(AttendantInspectS2CPayload.ID, AttendantInspectS2CPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(WorldSettingsS2CPayload.ID, WorldSettingsS2CPayload.CODEC);

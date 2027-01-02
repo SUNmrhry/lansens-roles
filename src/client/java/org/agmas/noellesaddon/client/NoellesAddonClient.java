@@ -36,8 +36,8 @@ import org.agmas.noellesaddon.AbilityTogglePayload;
 import org.agmas.noellesaddon.AddonAbilityStateComponent;
 import org.agmas.noellesaddon.AddonEntities;
 import org.agmas.noellesaddon.AddonItems;
-import org.agmas.noellesaddon.DroneControlPayload;
 import org.agmas.noellesaddon.DroneEntity;
+import org.agmas.noellesaddon.DroneSwitchPayload;
 import org.agmas.noellesaddon.AddonArsonist;
 import org.agmas.noellesaddon.AddonAthlete;
 import org.agmas.noellesaddon.AddonAttendant;
@@ -70,6 +70,8 @@ import java.util.UUID;
 
 public class NoellesAddonClient implements ClientModInitializer {
     private static KeyBinding abilityKey;
+    private static KeyBinding dronePrevKey;
+    private static KeyBinding droneNextKey;
     private static Text successMessage;
     private static int successTicks;
     private static boolean successPartyAnimal;
@@ -87,6 +89,18 @@ public class NoellesAddonClient implements ClientModInitializer {
                 "key." + NoellesAddon.MOD_ID + ".ability",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_G,
+                "category.wathe.keybinds"
+        ));
+        dronePrevKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key." + NoellesAddon.MOD_ID + ".drone_prev",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_COMMA,
+                "category.wathe.keybinds"
+        ));
+        droneNextKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key." + NoellesAddon.MOD_ID + ".drone_next",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_PERIOD,
                 "category.wathe.keybinds"
         ));
 
@@ -186,17 +200,6 @@ public class NoellesAddonClient implements ClientModInitializer {
                 if (prophetState.guardControlling && client.world.getEntityById(prophetState.guardDroneId) instanceof DroneEntity drone) {
                     client.setCameraEntity(drone);
                     droneCameraActive = true;
-                    drone.setYaw(client.player.getYaw());
-                    drone.setPitch(client.player.getPitch());
-                    ClientPlayNetworking.send(new DroneControlPayload(
-                            client.options.forwardKey.isPressed(),
-                            client.options.backKey.isPressed(),
-                            client.options.leftKey.isPressed(),
-                            client.options.rightKey.isPressed(),
-                            client.options.jumpKey.isPressed(),
-                            client.options.sneakKey.isPressed(),
-                            client.player.getYaw(),
-                            client.player.getPitch()));
                 } else if (droneCameraActive) {
                     client.setCameraEntity(client.player);
                     droneCameraActive = false;
@@ -223,6 +226,14 @@ public class NoellesAddonClient implements ClientModInitializer {
                     }
                 } else {
                     ClientPlayNetworking.send(new AbilityTogglePayload());
+                }
+            }
+            if (isDroneControlling()) {
+                while (dronePrevKey.wasPressed()) {
+                    ClientPlayNetworking.send(new DroneSwitchPayload(-1));
+                }
+                while (droneNextKey.wasPressed()) {
+                    ClientPlayNetworking.send(new DroneSwitchPayload(1));
                 }
             }
         });
@@ -516,8 +527,8 @@ public class NoellesAddonClient implements ClientModInitializer {
             } else if (game.isRole(player, AddonRoles.SECURITY_GUARD)) {
                 Text line;
                 if (state.guardControlling) {
-                    int battery = client.world.getEntityById(state.guardDroneId) instanceof DroneEntity drone ? drone.getBattery() : 0;
-                    line = Text.translatable("hud.lansens_roles.guard.controlling", battery);
+                    line = Text.translatable("hud.lansens_roles.guard.controlling",
+                            dronePrevKey.getBoundKeyLocalizedText(), droneNextKey.getBoundKeyLocalizedText());
                 } else if (state.guardCooldown > 0) {
                     line = Text.translatable("hud.lansens_roles.guard.cooldown", (state.guardCooldown + 19) / 20);
                 } else {

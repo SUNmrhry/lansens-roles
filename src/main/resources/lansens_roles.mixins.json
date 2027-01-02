@@ -19,6 +19,7 @@
   "client": [
     "AbilityTargetScreenMixin",
     "AbstractClientPlayerEntityMixin",
+    "CameraMixin",
     "ChatHudVisibilityMixin",
     "EntityRenderDispatcherMixin",
     "KeyboardInputMixin",
