@@ -19,6 +19,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.PlayerSkinDrawer;
 import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
@@ -379,6 +380,26 @@ public class NoellesAddonClient implements ClientModInitializer {
             }
             if (!GameFunctions.isPlayerAliveAndSurvival(player)) {
                 return;
+            }
+            if (state.loverPartner != null) {
+                int x = 4;
+                int y = context.getScaledWindowHeight() - 22;
+                int color = 0xFFFF69B4;
+                Text prefix = Text.translatable("hud.lansens_roles.lover.prefix");
+                context.drawTextWithShadow(client.textRenderer, prefix, x, y, color);
+                x += client.textRenderer.getWidth(prefix);
+                Text partnerName = Text.literal(targetName(client, state.loverPartner));
+                context.drawTextWithShadow(client.textRenderer, partnerName, x, y, color);
+                x += client.textRenderer.getWidth(partnerName);
+                if (client.getNetworkHandler() != null) {
+                    PlayerListEntry entry = client.getNetworkHandler().getPlayerListEntry(state.loverPartner);
+                    if (entry != null) {
+                        PlayerSkinDrawer.draw(context, entry.getSkinTextures().texture(), x, y, 8);
+                    }
+                }
+                x += 8;
+                Text suffix = Text.translatable("hud.lansens_roles.lover.suffix");
+                context.drawTextWithShadow(client.textRenderer, suffix, x, y, color);
             }
             if (game.isRole(player, AddonRoles.ARSONIST) && state.arsonistLighterReady) {
                 Text ready = Text.translatable("hud.lansens_roles.arsonist.ready");

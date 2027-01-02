@@ -22,6 +22,7 @@ public class AddonWorldSettings implements Component {
     public int startPlayerCount;
     public int edictTicks;
     public int arsonistCountdownTicks;
+    public int loverThreshold = 8;
 
     public AddonWorldSettings() {
     }
@@ -37,6 +38,7 @@ public class AddonWorldSettings implements Component {
         tag.putInt("start_player_count", this.startPlayerCount);
         tag.putInt("edict_ticks", this.edictTicks);
         tag.putInt("arsonist_countdown_ticks", this.arsonistCountdownTicks);
+        tag.putInt("lover_threshold", this.loverThreshold);
     }
 
     @Override
@@ -50,5 +52,6 @@ public class AddonWorldSettings implements Component {
         this.startPlayerCount = tag.getInt("start_player_count");
         this.edictTicks = tag.getInt("edict_ticks");
         this.arsonistCountdownTicks = tag.getInt("arsonist_countdown_ticks");
+        this.loverThreshold = tag.contains("lover_threshold") ? tag.getInt("lover_threshold") : 8;
     }
 }

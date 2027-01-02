@@ -48,6 +48,7 @@ dependencies {
             'libs/cardinal-components-world-6.1.1.jar',
             'libs/yet_another_config_lib_v3-3.8.1+1.21.1-fabric.jar',
             'libs/sparkwitch-0.1.5.8.jar',
+            'libs/sparktraits-0.1.9.9.jar',
             'libs/voicechat-fabric-1.21.1-2.6.6.jar'
     )
 }

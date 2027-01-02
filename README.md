@@ -2,7 +2,7 @@
 
 面向 Minecraft 1.21.1 Fabric 的 Wathe / Noelle's Roles / SparkWitch 附属模组，为 Spark 列车谋杀案整合包新增职业，并优化、补全部分原版职业的机制。
 
-- 当前版本：`1.3+1.21.1`
+- 当前版本：`2.3.0b+1.21.1`
 - 模组 ID：`lansens_roles`
 - 支持语言：简体中文 / English
 
@@ -12,6 +12,7 @@
 - Wathe（Spark 列车谋杀案 1.5.6）
 - Noelle's Roles - Wathe（Spark 版本）
 - SparkWitch（Spark 版本）
+- SparkTraits（Spark 版本）
 - Fabric API 模块：`fabric-api-base`、`fabric-networking-api-v1`、`fabric-key-binding-api-v1`、`fabric-lifecycle-events-v1`、`fabric-rendering-v1`
 - 可选：Simple Voice Chat（静语者的禁言效果依赖语音插件）
 
@@ -34,7 +35,7 @@
 - 有心情，正常体力。
 - 登场物品：军用撬棍（右键消耗 1 点次数撬开一扇门，初始 3 次，耗尽销毁）。
 - 主动「天眼」：按技能键进入本局第一个放置的无人机视角，按「，」/「。」键切换上一个 / 下一个无人机视角，再次按技能键退出并进入 30 秒冷却。视角可以转动，但无人机悬停在原地不会移动，视角期间不能移动或使用物品。
-- 商店：无人机（100 金币，每局限购 3 次；右键在当前位置放置一架悬停的无人机，对准无人机右键收回物品）。
+- 商店：无人机（100 金币，每局限购 3 次；右键在当前位置放置一架悬停的无人机）。
 
 #### 运动员（Athlete）
 
@@ -69,6 +70,16 @@
 - 假心情，无限体力。
 - 被动「经验丰富」：每用军用刀击杀一名角色后，本局的物品栏物品冷却与商店购买冷却全部减少 `ceil(300/(开局人数+3))%`（向上取整，最多累计叠加至 100%），并获得被击杀者生前相同比例的金币（向上取整）。示例：6 人局 34%，9 人局 25%，12 人局 20%，15 人局 17%，20 人局 14%。
 - 商店中的原版刀替换为军用刀：80 金币一把（无购买次数限制）。右键消耗 3 点次数举刀；左键消耗 1 点次数击退。总次数 6 点，耗尽销毁。在手上的位置与模型、开局冷却、使用冷却和使用方式均与原版刀相同。
+
+## 天赋
+
+### 恋人（Lover）
+
+- 开局游玩人数达到 8 人及以上时有 25% 概率出现（可通过指令调整人数阈值）。
+- 每局最多出现一次，随机分配给两名角色；不会出现「乘客 + 杀手」「两名中立」「两名杀手」的组合。
+- 一方死亡时，另一方也会殉情死亡，死因为「殉情」。
+- 无论阵营，一方获胜时另一方也跟随获胜。
+- 拥有该天赋的角色左下角会显示粉色文字「你和[玩家名][玩家头像]坠入了爱河」。
 
 ## 对原版职业的调整
 
@@ -114,9 +125,12 @@
 
 ```
 /wathe:gameSettings set lr <role> <true|false>
+/wathe:gameSettings set lr lover <0-24>
 ```
 
 `<role>` 可用：`jester`、`pathogen`、`attendant`、`party_animal`、`silencer`、`prophet`、`all`。
+
+`lover` 后接 0~24 的整数，表示恋人天赋所需的开局人数阈值，`0` 为不分配（默认 8）。
 
 ## 职业书
 
@@ -132,6 +146,7 @@
 - `wathe-1.5.6-spark-1.21.1.jar`
 - `noellesroles-1.7.6-h1.5.6-spark.jar`
 - `sparkwitch-0.1.5.8.jar`
+- `sparktraits-0.1.9.9.jar`
 - `voicechat-fabric-1.21.1-2.6.6.jar`
 - Fabric API 模块：`fabric-api-base-0.4.42+6573ed8cd1.jar`、`fabric-networking-api-v1-4.3.0+c7469b2119.jar`、`fabric-key-binding-api-v1-1.0.47+0af3f5a719.jar`、`fabric-lifecycle-events-v1-2.6.0+0865547519.jar`、`fabric-rendering-v1-5.1.0+ab4c25a019.jar`
 - Cardinal Components 6.1.1：`cardinal-components-base-6.1.1.jar`、`cardinal-components-entity-6.1.1.jar`、`cardinal-components-world-6.1.1.jar`

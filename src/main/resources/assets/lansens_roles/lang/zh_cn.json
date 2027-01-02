@@ -72,6 +72,8 @@
   "hud.lansens_roles.guard.controlling": "无人机视角中 [%s]/[%s] 切换视角",
   "hud.lansens_roles.guard.no_drone": "当前没有可控制的无人机",
   "hud.lansens_roles.holy": "神圣:%s秒",
+  "hud.lansens_roles.lover.prefix": "你和",
+  "hud.lansens_roles.lover.suffix": "坠入了爱河",
   "task.lansens_roles.soldier": "你想要",
   "announcement.role.lieutenant": "少尉",
   "announcement.title.lieutenant": "少尉",
@@ -137,5 +139,9 @@
   "commands.lansens_roles.lr.enabled": "开启",
   "commands.lansens_roles.lr.disabled": "关闭",
   "commands.lansens_roles.lr.invalid": "未知的职业：%s（可用：jester、pathogen、attendant、party_animal、silencer、prophet、all）",
+  "commands.lansens_roles.lr.lover.set": "恋人天赋的开局人数阈值已设为 %s（0 为不分配）",
+  "trait.lansens_roles.lover.name": "恋人",
+  "trait.lansens_roles.lover.description": "你与另一名玩家坠入了爱河。一方死亡时，另一方也会殉情；一方获胜时，另一方跟随获胜。",
+  "death_reason.lansens_roles.lover": "殉情",
   "modmenu.nameTranslation.lansens_roles": "Lansen’s Roles"
 }

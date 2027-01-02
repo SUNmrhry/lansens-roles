@@ -52,6 +52,7 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
     public int guardCooldown;
     public boolean guardControlling;
     public int guardDroneId = -1;
+    public UUID loverPartner;
 
     public AddonAbilityStateComponent(PlayerEntity player) {
         this.player = player;
@@ -96,6 +97,7 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         this.guardCooldown = 0;
         this.guardControlling = false;
         this.guardDroneId = -1;
+        this.loverPartner = null;
         this.sync();
     }
 
@@ -140,6 +142,7 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         tag.putInt("guardCooldown", this.guardCooldown);
         tag.putBoolean("guardControlling", this.guardControlling);
         tag.putInt("guardDroneId", this.guardDroneId);
+        tag.putString("loverPartner", this.loverPartner == null ? "" : this.loverPartner.toString());
     }
 
     @Override
@@ -182,5 +185,7 @@ public class AddonAbilityStateComponent implements AutoSyncedComponent {
         this.guardCooldown = tag.getInt("guardCooldown");
         this.guardControlling = tag.getBoolean("guardControlling");
         this.guardDroneId = tag.contains("guardDroneId") ? tag.getInt("guardDroneId") : -1;
+        String loverString = tag.getString("loverPartner");
+        this.loverPartner = loverString.isEmpty() ? null : UUID.fromString(loverString);
     }
 }

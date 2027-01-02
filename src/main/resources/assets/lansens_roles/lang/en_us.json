@@ -72,6 +72,8 @@
   "hud.lansens_roles.guard.controlling": "Drone view - [%s]/[%s] to switch",
   "hud.lansens_roles.guard.no_drone": "No controllable Drone",
   "hud.lansens_roles.holy": "Holy: %s s",
+  "hud.lansens_roles.lover.prefix": "You and ",
+  "hud.lansens_roles.lover.suffix": " have fallen in love",
   "task.lansens_roles.soldier": "You want to",
   "announcement.role.lieutenant": "Lieutenant",
   "announcement.title.lieutenant": "Lieutenant",
@@ -137,5 +139,9 @@
   "commands.lansens_roles.lr.enabled": "enabled",
   "commands.lansens_roles.lr.disabled": "disabled",
   "commands.lansens_roles.lr.invalid": "Unknown role: %s (available: jester, pathogen, attendant, party_animal, silencer, prophet, all)",
+  "commands.lansens_roles.lr.lover.set": "Lover trait starting player threshold set to %s (0 = disabled)",
+  "trait.lansens_roles.lover.name": "Lover",
+  "trait.lansens_roles.lover.description": "You have fallen in love with another player. If one of you dies, the other dies of heartbreak; if one wins, the other wins too.",
+  "death_reason.lansens_roles.lover": "Broken Heart",
   "modmenu.nameTranslation.lansens_roles": "Lansen’s Roles"
 }

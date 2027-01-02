@@ -2,6 +2,7 @@ package org.agmas.noellesaddon.mixin;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import dev.doctor4t.wathe.command.GameSettingsCommand;
@@ -28,6 +29,9 @@ public class GameSettingsCommandMixin {
             return;
         }
         set.addChild(CommandManager.literal("lr")
+                .then(CommandManager.literal("lover")
+                        .then(CommandManager.argument("number", IntegerArgumentType.integer(0, 24))
+                                .executes(GameSettingsCommandMixin::setLover)))
                 .then(CommandManager.argument("role", StringArgumentType.word())
                         .suggests((context, builder) -> {
                             builder.suggest("jester");
@@ -71,6 +75,14 @@ public class GameSettingsCommandMixin {
         AddonNetworking.broadcastSettings(context.getSource().getWorld());
         context.getSource().sendFeedback(() -> Text.translatable("commands.lansens_roles.lr.set", role,
                 Text.translatable(enabled ? "commands.lansens_roles.lr.enabled" : "commands.lansens_roles.lr.disabled")), true);
+        return 1;
+    }
+
+    private static int setLover(CommandContext<ServerCommandSource> context) {
+        int number = IntegerArgumentType.getInteger(context, "number");
+        AddonWorldSettings settings = AddonWorldSettings.KEY.get(context.getSource().getWorld());
+        settings.loverThreshold = number;
+        context.getSource().sendFeedback(() -> Text.translatable("commands.lansens_roles.lr.lover.set", number), true);
         return 1;
     }
 }

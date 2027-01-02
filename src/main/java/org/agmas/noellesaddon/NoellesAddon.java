@@ -20,5 +20,6 @@ public class NoellesAddon implements ModInitializer {
         AddonAbilities.register();
         AddonWinConditions.register();
         AddonNetworking.register();
+        AddonLover.register();
     }
 }

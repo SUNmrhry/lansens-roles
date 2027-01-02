@@ -45,7 +45,8 @@
     "fabric": "*",
     "wathe": "*",
     "noellesroles": "*",
-    "sparkwitch": "*"
+    "sparkwitch": "*",
+    "sparktraits": "*"
   },
   "suggests": {
     "voicechat": "*"
